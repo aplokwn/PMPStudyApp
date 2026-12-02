@@ -8,19 +8,25 @@ let userPlacements = {};       // { targetId: "Option Text" }
 let isChecked = false;         // Whether the current question has been graded
 let filterMode = 'all';        // 'all' | 'weak' | 'unseen' | 'bookmarked'
 
-// Load detailed stats & bookmarks from localStorage
-// stats structure: { [qId]: { attempts: 0, correct: 0, streak: 0, targetHits: 0, targetTotal: 0 } }
+// 1. Per-question cumulative stats: { [qId]: { attempts, correct, streak, targetHits, targetTotal } }
 let questionStats = JSON.parse(localStorage.getItem('pmp_stats_v2') || '{}');
+
+// 2. Past Completed Rounds History: [ { roundNum, date, answered, correct, passRate, targetHits, targetTotal, targetRate } ]
+let roundHistory = JSON.parse(localStorage.getItem('pmp_round_history') || '[]');
+
+// 3. Current Active Round Tracker: { roundNum, results: { [qId]: { correct: bool, targetHits: num, targetTotal: num } }, startedAt }
+let currentRound = JSON.parse(localStorage.getItem('pmp_current_round') || 'null') || createFreshRound(roundHistory.length + 1);
+
 let bookmarkedIds = JSON.parse(localStorage.getItem('pmp_bookmarks') || '[]');
 let savedQuestionId = parseInt(localStorage.getItem('pmp_last_q') || '1', 10);
 
-// Migrate legacy pmp_wrong if present
-const legacyWrong = JSON.parse(localStorage.getItem('pmp_wrong') || '[]');
-legacyWrong.forEach(id => {
-  if (!questionStats[id]) {
-    questionStats[id] = { attempts: 1, correct: 0, streak: 0, targetHits: 0, targetTotal: 4 };
-  }
-});
+function createFreshRound(roundNum) {
+  return {
+    roundNum: roundNum,
+    startedAt: new Date().toISOString(),
+    results: {} // { [qId]: { isPerfect: true/false, targetHits: 4, targetTotal: 4 } }
+  };
+}
 
 // --- INITIALIZATION ---
 document.addEventListener('DOMContentLoaded', async () => {
@@ -104,7 +110,7 @@ function parseMarkdownToJSON(mdText) {
   return questions;
 }
 
-// --- MASTERY & ACCURACY HELPERS ---
+// --- MASTERY, ROUND & ACCURACY HELPERS ---
 function getQStat(qId) {
   return questionStats[qId] || { attempts: 0, correct: 0, streak: 0, targetHits: 0, targetTotal: 0 };
 }
@@ -113,7 +119,6 @@ function getQuestionStatus(qId) {
   const s = getQStat(qId);
   if (s.attempts === 0) return 'unseen';
   const acc = s.correct / s.attempts;
-  // Mastered if streak >= 2 OR (attempts >= 1 and accuracy >= 0.8 and last attempt was correct)
   if (s.streak >= 2 || (acc >= 0.8 && s.streak >= 1)) return 'mastered';
   return 'weak';
 }
@@ -124,25 +129,86 @@ function getAccuracyRatio(qId) {
   return s.correct / s.attempts;
 }
 
+function getCurrentRoundMetrics() {
+  const entries = Object.values(currentRound.results || {});
+  const answered = entries.length;
+  let correct = 0;
+  let targetHits = 0;
+  let targetTotal = 0;
+
+  entries.forEach(r => {
+    if (r.isPerfect) correct++;
+    targetHits += r.targetHits;
+    targetTotal += r.targetTotal;
+  });
+
+  const passRate = answered > 0 ? Math.round((correct / answered) * 100) : null;
+  const targetRate = targetTotal > 0 ? Math.round((targetHits / targetTotal) * 100) : null;
+
+  return {
+    roundNum: currentRound.roundNum,
+    answered,
+    correct,
+    passRate,
+    targetHits,
+    targetTotal,
+    targetRate
+  };
+}
+
+function finishAndLogCurrentRound() {
+  const m = getCurrentRoundMetrics();
+  if (m.answered === 0) {
+    alert('Answer at least 1 question in the current round before logging it!');
+    return;
+  }
+
+  const dateStr = new Date().toLocaleDateString(undefined, { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
+
+  roundHistory.push({
+    roundNum: m.roundNum,
+    date: dateStr,
+    answered: m.answered,
+    totalBank: allQuestions.length,
+    correct: m.correct,
+    passRate: m.passRate,
+    targetHits: m.targetHits,
+    targetTotal: m.targetTotal,
+    targetRate: m.targetRate
+  });
+
+  localStorage.setItem('pmp_round_history', JSON.stringify(roundHistory));
+
+  // Start Next Round
+  currentRound = createFreshRound(roundHistory.length + 1);
+  localStorage.setItem('pmp_current_round', JSON.stringify(currentRound));
+
+  updateTopStatsUI();
+  loadCurrentQuestion();
+  openStatsModal(); // Refresh modal view
+}
+
 function updateTopStatsUI() {
-  let totalAttempts = 0;
-  let totalCorrect = 0;
   let masteredCount = 0;
   let weakCount = 0;
 
   allQuestions.forEach(q => {
-    const s = getQStat(q.id);
-    totalAttempts += s.attempts;
-    totalCorrect += s.correct;
     const status = getQuestionStatus(q.id);
     if (status === 'mastered') masteredCount++;
     else if (status === 'weak') weakCount++;
   });
 
-  const passRate = totalAttempts > 0 ? Math.round((totalCorrect / totalAttempts) * 100) : null;
-  document.getElementById('nav-pass-rate').textContent = passRate !== null ? `${passRate}%` : '--%';
+  // Show current round pass rate in top navbar (or all-time if current round has 0)
+  const rm = getCurrentRoundMetrics();
+  if (rm.passRate !== null) {
+    document.getElementById('nav-pass-rate').textContent = `R${rm.roundNum}: ${rm.passRate}%`;
+  } else if (roundHistory.length > 0) {
+    const lastR = roundHistory[roundHistory.length - 1];
+    document.getElementById('nav-pass-rate').textContent = `R${lastR.roundNum}: ${lastR.passRate}%`;
+  } else {
+    document.getElementById('nav-pass-rate').textContent = `R1: --%`;
+  }
 
-  // Top progress bar widths
   const totalQ = allQuestions.length || 1;
   document.getElementById('bar-mastered').style.width = `${(masteredCount / totalQ) * 100}%`;
   document.getElementById('bar-weak').style.width = `${(weakCount / totalQ) * 100}%`;
@@ -155,7 +221,6 @@ function applyFilter(mode, targetQuestionId = null) {
   if (mode === 'weak') {
     filteredQuestions = allQuestions
       .filter(q => getQuestionStatus(q.id) === 'weak')
-      // Sort weakest accuracy first!
       .sort((a, b) => getAccuracyRatio(a.id) - getAccuracyRatio(b.id));
   } else if (mode === 'unseen') {
     filteredQuestions = allQuestions.filter(q => getQuestionStatus(q.id) === 'unseen');
@@ -217,7 +282,6 @@ function loadCurrentQuestion(shuffleOptions = false) {
     q.options = [...q.options].sort(() => Math.random() - 0.5);
   }
 
-  // Populate top dropdown with status icons
   const select = document.getElementById('question-select');
   select.innerHTML = filteredQuestions
     .map((item, idx) => {
@@ -227,7 +291,6 @@ function loadCurrentQuestion(shuffleOptions = false) {
     })
     .join('');
 
-  // Bookmark button status
   const bmBtn = document.getElementById('bookmark-btn');
   const isBm = bookmarkedIds.includes(q.id);
   bmBtn.textContent = isBm ? '★' : '☆';
@@ -235,7 +298,6 @@ function loadCurrentQuestion(shuffleOptions = false) {
     ? 'p-1.5 text-sm rounded-lg border border-amber-300 bg-amber-50 text-amber-500 font-bold'
     : 'p-1.5 text-sm rounded-lg border border-slate-300 bg-white text-slate-400';
 
-  // Badge & Personal History Badge
   document.getElementById('q-badge').textContent = q.type === 'ordering' ? 'Sequential Order' : 'Matching';
   renderQuestionHistoryBadge(q.id);
 
@@ -247,8 +309,21 @@ function loadCurrentQuestion(shuffleOptions = false) {
 
 function renderQuestionHistoryBadge(qId) {
   const badge = document.getElementById('q-history-badge');
+  const roundBadge = document.getElementById('q-round-badge');
   const s = getQStat(qId);
   const status = getQuestionStatus(qId);
+
+  // Show badge if answered in current active round
+  const inRound = currentRound.results && currentRound.results[qId];
+  if (inRound) {
+    roundBadge.classList.remove('hidden');
+    roundBadge.textContent = `R${currentRound.roundNum} ${inRound.isPerfect ? '✓' : '✗'}`;
+    roundBadge.className = inRound.isPerfect
+      ? 'text-[10px] font-bold px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800'
+      : 'text-[10px] font-bold px-1.5 py-0.5 rounded bg-rose-100 text-rose-800';
+  } else {
+    roundBadge.classList.add('hidden');
+  }
 
   if (s.attempts === 0) {
     badge.textContent = '🆕 Unseen';
@@ -275,7 +350,6 @@ function renderInteractiveArea() {
   const placedValues = Object.values(userPlacements);
   const availableOptions = q.options.filter(opt => !placedValues.includes(opt));
 
-  // 1. Render Targets
   targetsContainer.innerHTML = q.targets.map(t => {
     const placedOpt = userPlacements[t.id];
     const isCorrect = placedOpt === t.answer;
@@ -321,7 +395,6 @@ function renderInteractiveArea() {
     `;
   }).join('');
 
-  // 2. Render Options Pool in Bottom Dock
   document.getElementById('remaining-count').textContent = `${availableOptions.length} left`;
 
   if (availableOptions.length === 0) {
@@ -343,7 +416,6 @@ function renderInteractiveArea() {
     }).join('');
   }
 
-  // 3. Action Button State
   if (!isChecked) {
     actionBtn.textContent = 'Check Answer';
     actionBtn.className = 'w-full py-3 rounded-xl font-bold text-white bg-indigo-600 hover:bg-indigo-700 active:scale-[0.99] transition shadow-sm text-sm sm:text-base';
@@ -388,7 +460,7 @@ function checkCurrentAnswer() {
 
   const allCorrect = correctCount === q.targets.length;
 
-  // Record Detailed Accuracy Stats
+  // 1. Record All-Time Question Stats
   const prev = getQStat(q.id);
   questionStats[q.id] = {
     attempts: prev.attempts + 1,
@@ -398,6 +470,15 @@ function checkCurrentAnswer() {
     targetTotal: prev.targetTotal + q.targets.length
   };
   localStorage.setItem('pmp_stats_v2', JSON.stringify(questionStats));
+
+  // 2. Record in Current Active Round (only first attempt in this round counts toward round score, or overwrites if re-attempted)
+  if (!currentRound.results) currentRound.results = {};
+  currentRound.results[q.id] = {
+    isPerfect: allCorrect,
+    targetHits: correctCount,
+    targetTotal: q.targets.length
+  };
+  localStorage.setItem('pmp_current_round', JSON.stringify(currentRound));
 
   updateTopStatsUI();
   updateFilterButtonUI();
@@ -417,10 +498,78 @@ function checkCurrentAnswer() {
   expCard.classList.remove('hidden');
 
   setTimeout(() => expCard.scrollIntoView({ behavior: 'smooth', block: 'nearest' }), 100);
+
+  // Prompt if user just completed all questions in the bank for this round!
+  const rm = getCurrentRoundMetrics();
+  if (rm.answered === allQuestions.length && allQuestions.length > 0) {
+    setTimeout(() => {
+      if (confirm(`🏆 Congratulations! You have answered all ${allQuestions.length} questions in Round #${rm.roundNum} with a ${rm.passRate}% Pass Rate!\n\nWould you like to log Round #${rm.roundNum} to your history and start Round #${rm.roundNum + 1}?`)) {
+        finishAndLogCurrentRound();
+      }
+    }, 600);
+  }
 }
 
-// --- STATS DASHBOARD MODAL ---
+// --- STATS & ROUNDS DASHBOARD MODAL ---
 function openStatsModal() {
+  // 1. Populate Current Active Round Card
+  const rm = getCurrentRoundMetrics();
+  const totalBank = allQuestions.length || 110;
+  document.getElementById('cur-round-title').textContent = `🏁 Current Round #${rm.roundNum}`;
+  document.getElementById('cur-round-progress').textContent = `${rm.answered} / ${totalBank} Questions Answered`;
+  document.getElementById('cur-round-rate').textContent = rm.passRate !== null ? `${rm.passRate}%` : '--%';
+  document.getElementById('cur-round-bar').style.width = `${Math.min(100, (rm.answered / totalBank) * 100)}%`;
+  document.getElementById('cur-round-targets').textContent = rm.targetRate !== null
+    ? `Target Acc: ${rm.targetRate}% (${rm.targetHits}/${rm.targetTotal})`
+    : `Target Acc: --%`;
+
+  // 2. Populate Past Rounds History Log
+  document.getElementById('rounds-completed-badge').textContent = `${roundHistory.length} Completed`;
+  const historyList = document.getElementById('round-history-list');
+
+  if (roundHistory.length === 0) {
+    historyList.innerHTML = `<div class="text-xs text-slate-400 italic py-2.5 px-3 rounded-lg bg-slate-50 border border-slate-200">No rounds logged yet. Click <strong>"✓ Log Round & Start Next"</strong> above whenever you finish a practice pass!</div>`;
+  } else {
+    // Show newest rounds at the top
+    const reversedHistory = [...roundHistory].reverse();
+    historyList.innerHTML = reversedHistory.map((r, idx) => {
+      // Compare with previous round if available
+      const prevRound = reversedHistory[idx + 1];
+      let deltaBadge = '';
+      if (prevRound && prevRound.passRate !== null && r.passRate !== null) {
+        const diff = r.passRate - prevRound.passRate;
+        if (diff > 0) {
+          deltaBadge = `<span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-700">+${diff}% 📈</span>`;
+        } else if (diff < 0) {
+          deltaBadge = `<span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-rose-100 text-rose-700">${diff}%</span>`;
+        } else {
+          deltaBadge = `<span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-slate-200 text-slate-600">0%</span>`;
+        }
+      }
+
+      const rateColor = r.passRate >= 80 ? 'text-emerald-700 bg-emerald-100' : (r.passRate >= 65 ? 'text-amber-800 bg-amber-100' : 'text-rose-700 bg-rose-100');
+
+      return `
+        <div class="p-2.5 rounded-xl border border-slate-200 bg-slate-50 flex items-center justify-between">
+          <div>
+            <div class="flex items-center gap-1.5">
+              <span class="text-xs font-bold text-slate-800">Round #${r.roundNum}</span>
+              <span class="text-[11px] text-slate-400">• ${r.date}</span>
+              ${deltaBadge}
+            </div>
+            <div class="text-[11px] text-slate-500 mt-0.5">
+              Answered: <strong>${r.answered}/${r.totalBank || totalBank}</strong> (${r.correct} perfect) • Targets: <strong>${r.targetRate}%</strong>
+            </div>
+          </div>
+          <div class="shrink-0 text-xs font-extrabold px-2.5 py-1 rounded-lg ${rateColor}">
+            ${r.passRate}%
+          </div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  // 3. Populate All-Time Cumulative Metrics
   let totalAttempts = 0;
   let totalCorrect = 0;
   let totalTargetHits = 0;
@@ -452,15 +601,15 @@ function openStatsModal() {
   const tRate = totalTargets > 0 ? Math.round((totalTargetHits / totalTargets) * 100) : 0;
 
   document.getElementById('stat-q-rate').textContent = `${qRate}%`;
-  document.getElementById('stat-q-sub').textContent = `${totalCorrect} / ${totalAttempts} perfect attempts`;
+  document.getElementById('stat-q-sub').textContent = `${totalCorrect} / ${totalAttempts} perfect`;
   document.getElementById('stat-t-rate').textContent = `${tRate}%`;
-  document.getElementById('stat-t-sub').textContent = `${totalTargetHits} / ${totalTargets} targets matched`;
+  document.getElementById('stat-t-sub').textContent = `${totalTargetHits} / ${totalTargets} targets`;
 
   document.getElementById('stat-mastered-count').textContent = masteredCount;
   document.getElementById('stat-weak-count').textContent = weakCount;
   document.getElementById('stat-unseen-count').textContent = unseenCount;
 
-  // Populate Weakest Questions list (lowest accuracy first)
+  // 4. Populate Weakest Questions list
   const weakestList = document.getElementById('weakest-list');
   const weakest = attemptedQuestions
     .filter(item => getQuestionStatus(item.q.id) === 'weak')
@@ -468,10 +617,10 @@ function openStatsModal() {
     .slice(0, 8);
 
   if (weakest.length === 0) {
-    weakestList.innerHTML = `<div class="text-xs text-slate-400 italic py-2">No weak questions recorded yet! Answer some questions to see your weak spots here.</div>`;
+    weakestList.innerHTML = `<div class="text-xs text-slate-400 italic py-2">No weak questions recorded yet!</div>`;
   } else {
     weakestList.innerHTML = weakest.map(item => `
-      <div onclick="jumpToQuestionFromModal(${item.q.id})" class="p-2.5 rounded-lg border border-rose-200 bg-rose-50/50 hover:bg-rose-100/70 flex items-center justify-between cursor-pointer transition">
+      <div onclick="jumpToQuestionFromModal(${item.q.id})" class="p-2 rounded-lg border border-rose-200 bg-rose-50/50 hover:bg-rose-100/70 flex items-center justify-between cursor-pointer transition">
         <div class="text-xs font-medium text-slate-800 truncate pr-2">
           <strong>Q${item.q.id}:</strong> ${item.q.scenario.replace(/\*\*/g, '')}
         </div>
@@ -562,16 +711,31 @@ function setupEventListeners() {
     applyFilter(nextMode);
   });
 
-  // Stats Modal Listeners
+  // Stats & Round History Modal Listeners
   document.getElementById('stats-btn').addEventListener('click', openStatsModal);
   document.getElementById('close-stats-btn').addEventListener('click', () => {
     document.getElementById('stats-modal').classList.add('hidden');
   });
 
+  document.getElementById('finish-round-btn').addEventListener('click', () => {
+    const rm = getCurrentRoundMetrics();
+    if (rm.answered === 0) {
+      alert('Answer at least 1 question in this round before logging it!');
+      return;
+    }
+    if (confirm(`Finish and log Round #${rm.roundNum} (${rm.answered}/${allQuestions.length} answered, ${rm.passRate}% Pass Rate) and start Round #${rm.roundNum + 1}?`)) {
+      finishAndLogCurrentRound();
+    }
+  });
+
   document.getElementById('reset-stats-btn').addEventListener('click', () => {
-    if (confirm('Are you sure you want to reset all your accuracy and mastery statistics?')) {
+    if (confirm('Are you sure you want to reset ALL study history, rounds history, and mastery stats?')) {
       questionStats = {};
+      roundHistory = [];
+      currentRound = createFreshRound(1);
       localStorage.removeItem('pmp_stats_v2');
+      localStorage.removeItem('pmp_round_history');
+      localStorage.removeItem('pmp_current_round');
       localStorage.removeItem('pmp_wrong');
       updateTopStatsUI();
       openStatsModal();
