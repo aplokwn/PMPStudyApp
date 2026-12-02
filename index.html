@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>PMP Drag & Drop Practice</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    /* Smooth mobile tap experience */
+    * { -webkit-tap-highlight-color: transparent; }
+    body { padding-bottom: 240px; } /* Leave room for sticky bottom dock */
+  </style>
+</head>
+<body class="bg-slate-100 text-slate-800 font-sans min-h-screen">
+
+  <!-- TOP NAVIGATION BAR (Sticky) -->
+  <header class="sticky top-0 z-30 bg-white border-b border-slate-200 shadow-sm px-4 py-3">
+    <div class="max-w-xl mx-auto flex items-center justify-between gap-2">
+      
+      <!-- Prev / Question Selector / Next -->
+      <div class="flex items-center gap-1">
+        <button id="prev-btn" class="p-2 rounded-lg bg-slate-100 hover:bg-slate-200 active:scale-95 text-slate-700 font-bold text-sm">
+          &larr;
+        </button>
+        <select id="question-select" class="bg-slate-100 font-semibold text-sm rounded-lg px-2.5 py-2 border border-slate-200 focus:outline-none">
+          <!-- Populated by JS -->
+        </select>
+        <button id="next-btn" class="p-2 rounded-lg bg-slate-100 hover:bg-slate-200 active:scale-95 text-slate-700 font-bold text-sm">
+          &rarr;
+        </button>
+      </div>
+
+      <!-- Filter & Bookmark Controls -->
+      <div class="flex items-center gap-1.5">
+        <button id="filter-btn" class="px-2.5 py-1.5 text-xs font-semibold rounded-lg border border-slate-300 bg-white text-slate-600">
+          All (0)
+        </button>
+        <button id="shuffle-btn" title="Shuffle Options" class="p-2 text-xs font-semibold rounded-lg border border-slate-300 bg-white text-slate-600">
+          🔀
+        </button>
+        <button id="bookmark-btn" title="Bookmark Question" class="p-2 text-sm rounded-lg border border-slate-300 bg-white">
+          ☆
+        </button>
+      </div>
+
+    </div>
+  </header>
+
+  <!-- MAIN CONTENT AREA -->
+  <main class="max-w-xl mx-auto px-4 pt-4 space-y-4">
+    
+    <!-- Scenario / Prompt Card -->
+    <div class="bg-white rounded-xl p-4 shadow-sm border border-slate-200">
+      <div class="flex items-center justify-between mb-1">
+        <span id="q-badge" class="text-[11px] font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-indigo-50 text-indigo-600">
+          Matching
+        </span>
+        <button id="reset-q-btn" class="text-xs text-slate-400 hover:text-slate-600 underline">
+          Clear Slots
+        </button>
+      </div>
+      <p id="scenario-text" class="text-sm sm:text-base font-medium text-slate-800 leading-relaxed mt-1">
+        Loading questions...
+      </p>
+    </div>
+
+    <!-- Instructions Banner -->
+    <div id="helper-banner" class="text-xs text-center text-slate-500 bg-slate-200/70 py-1.5 px-3 rounded-lg">
+      👇 Tap an option in the bottom tray, then tap a target box below to place it.
+    </div>
+
+    <!-- Drop Targets Container -->
+    <div id="targets-container" class="space-y-3">
+      <!-- Populated by JS -->
+    </div>
+
+    <!-- Explanation Card (Hidden until checked) -->
+    <div id="explanation-card" class="hidden rounded-xl p-4 shadow-sm border bg-blue-50 border-blue-200 text-slate-800 space-y-2">
+      <div id="score-banner" class="font-bold text-sm"></div>
+      <div class="text-xs font-bold uppercase tracking-wider text-blue-700 pt-1">Explanation</div>
+      <div id="explanation-text" class="text-sm leading-relaxed text-slate-700"></div>
+    </div>
+
+  </main>
+
+  <!-- BOTTOM STICKY DOCK (Options Tray + Action Button) -->
+  <footer class="fixed bottom-0 left-0 right-0 z-30 bg-white border-t border-slate-200 shadow-[0_-4px_12px_rgba(0,0,0,0.06)]">
+    <div class="max-w-xl mx-auto p-3 space-y-3">
+      
+      <!-- Available Options Pool -->
+      <div>
+        <div class="flex justify-between items-center mb-1.5 px-1">
+          <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Available Options (Tap to select)</span>
+          <span id="remaining-count" class="text-[11px] font-semibold text-slate-400"></span>
+        </div>
+        <div id="options-pool" class="flex flex-wrap gap-1.5 max-h-28 overflow-y-auto p-0.5">
+          <!-- Populated by JS -->
+        </div>
+      </div>
+
+      <!-- Primary Action Button -->
+      <button id="action-btn" class="w-full py-3 rounded-xl font-bold text-white bg-indigo-600 hover:bg-indigo-700 active:scale-[0.99] transition shadow-sm text-sm sm:text-base">
+        Check Answer
+      </button>
+
+    </div>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
