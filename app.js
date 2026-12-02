@@ -6,21 +6,30 @@ let currentIndex = 0;
 let selectedOption = null;     // Currently highlighted option in the bottom dock
 let userPlacements = {};       // { targetId: "Option Text" }
 let isChecked = false;         // Whether the current question has been graded
-let filterMode = 'all';        // 'all' | 'wrong' | 'bookmarked'
+let filterMode = 'all';        // 'all' | 'weak' | 'unseen' | 'bookmarked'
 
-// Load saved state from localStorage
-let wrongIds = JSON.parse(localStorage.getItem('pmp_wrong') || '[]');
+// Load detailed stats & bookmarks from localStorage
+// stats structure: { [qId]: { attempts: 0, correct: 0, streak: 0, targetHits: 0, targetTotal: 0 } }
+let questionStats = JSON.parse(localStorage.getItem('pmp_stats_v2') || '{}');
 let bookmarkedIds = JSON.parse(localStorage.getItem('pmp_bookmarks') || '[]');
 let savedQuestionId = parseInt(localStorage.getItem('pmp_last_q') || '1', 10);
+
+// Migrate legacy pmp_wrong if present
+const legacyWrong = JSON.parse(localStorage.getItem('pmp_wrong') || '[]');
+legacyWrong.forEach(id => {
+  if (!questionStats[id]) {
+    questionStats[id] = { attempts: 1, correct: 0, streak: 0, targetHits: 0, targetTotal: 4 };
+  }
+});
 
 // --- INITIALIZATION ---
 document.addEventListener('DOMContentLoaded', async () => {
   await loadQuestions();
+  updateTopStatsUI();
   applyFilter('all', savedQuestionId);
   setupEventListeners();
 });
 
-// Try loading questions.json first; if missing, load and parse questions.md directly!
 async function loadQuestions() {
   try {
     const res = await fetch('questions.json');
@@ -39,7 +48,7 @@ async function loadQuestions() {
     }
   } catch (e) {
     document.getElementById('scenario-text').textContent =
-      'Error loading questions. Make sure questions.md or questions.json is in the same folder and served via a local server or GitHub Pages.';
+      'Error loading questions. Ensure questions.md or questions.json is in the repository.';
   }
 }
 
@@ -95,11 +104,61 @@ function parseMarkdownToJSON(mdText) {
   return questions;
 }
 
+// --- MASTERY & ACCURACY HELPERS ---
+function getQStat(qId) {
+  return questionStats[qId] || { attempts: 0, correct: 0, streak: 0, targetHits: 0, targetTotal: 0 };
+}
+
+function getQuestionStatus(qId) {
+  const s = getQStat(qId);
+  if (s.attempts === 0) return 'unseen';
+  const acc = s.correct / s.attempts;
+  // Mastered if streak >= 2 OR (attempts >= 1 and accuracy >= 0.8 and last attempt was correct)
+  if (s.streak >= 2 || (acc >= 0.8 && s.streak >= 1)) return 'mastered';
+  return 'weak';
+}
+
+function getAccuracyRatio(qId) {
+  const s = getQStat(qId);
+  if (s.attempts === 0) return 0;
+  return s.correct / s.attempts;
+}
+
+function updateTopStatsUI() {
+  let totalAttempts = 0;
+  let totalCorrect = 0;
+  let masteredCount = 0;
+  let weakCount = 0;
+
+  allQuestions.forEach(q => {
+    const s = getQStat(q.id);
+    totalAttempts += s.attempts;
+    totalCorrect += s.correct;
+    const status = getQuestionStatus(q.id);
+    if (status === 'mastered') masteredCount++;
+    else if (status === 'weak') weakCount++;
+  });
+
+  const passRate = totalAttempts > 0 ? Math.round((totalCorrect / totalAttempts) * 100) : null;
+  document.getElementById('nav-pass-rate').textContent = passRate !== null ? `${passRate}%` : '--%';
+
+  // Top progress bar widths
+  const totalQ = allQuestions.length || 1;
+  document.getElementById('bar-mastered').style.width = `${(masteredCount / totalQ) * 100}%`;
+  document.getElementById('bar-weak').style.width = `${(weakCount / totalQ) * 100}%`;
+}
+
 // --- FILTERING & NAVIGATION ---
 function applyFilter(mode, targetQuestionId = null) {
   filterMode = mode;
-  if (mode === 'wrong') {
-    filteredQuestions = allQuestions.filter(q => wrongIds.includes(q.id));
+
+  if (mode === 'weak') {
+    filteredQuestions = allQuestions
+      .filter(q => getQuestionStatus(q.id) === 'weak')
+      // Sort weakest accuracy first!
+      .sort((a, b) => getAccuracyRatio(a.id) - getAccuracyRatio(b.id));
+  } else if (mode === 'unseen') {
+    filteredQuestions = allQuestions.filter(q => getQuestionStatus(q.id) === 'unseen');
   } else if (mode === 'bookmarked') {
     filteredQuestions = allQuestions.filter(q => bookmarkedIds.includes(q.id));
   } else {
@@ -107,12 +166,11 @@ function applyFilter(mode, targetQuestionId = null) {
   }
 
   if (filteredQuestions.length === 0) {
-    alert(`No questions in "${mode}" list yet! Returning to All Questions.`);
+    alert(`No questions in the "${mode.toUpperCase()}" list right now! Switching back to All Questions.`);
     filterMode = 'all';
     filteredQuestions = [...allQuestions];
   }
 
-  // Find index of targetQuestionId if provided
   if (targetQuestionId) {
     const foundIdx = filteredQuestions.findIndex(q => q.id === targetQuestionId);
     currentIndex = foundIdx >= 0 ? foundIdx : 0;
@@ -126,15 +184,21 @@ function applyFilter(mode, targetQuestionId = null) {
 
 function updateFilterButtonUI() {
   const btn = document.getElementById('filter-btn');
+  const weakCount = allQuestions.filter(q => getQuestionStatus(q.id) === 'weak').length;
+  const unseenCount = allQuestions.filter(q => getQuestionStatus(q.id) === 'unseen').length;
+
   if (filterMode === 'all') {
     btn.textContent = `All (${allQuestions.length})`;
-    btn.className = 'px-2.5 py-1.5 text-xs font-semibold rounded-lg border border-slate-300 bg-white text-slate-700';
-  } else if (filterMode === 'wrong') {
-    btn.textContent = `❌ Weak (${wrongIds.length})`;
-    btn.className = 'px-2.5 py-1.5 text-xs font-semibold rounded-lg border border-red-300 bg-red-50 text-red-700';
+    btn.className = 'px-2 py-1.5 text-xs font-semibold rounded-lg border border-slate-300 bg-white text-slate-700';
+  } else if (filterMode === 'weak') {
+    btn.textContent = `🔴 Weak (${weakCount})`;
+    btn.className = 'px-2 py-1.5 text-xs font-semibold rounded-lg border border-rose-300 bg-rose-50 text-rose-700';
+  } else if (filterMode === 'unseen') {
+    btn.textContent = `⚪ Unseen (${unseenCount})`;
+    btn.className = 'px-2 py-1.5 text-xs font-semibold rounded-lg border border-slate-400 bg-slate-100 text-slate-800';
   } else {
     btn.textContent = `★ Saved (${bookmarkedIds.length})`;
-    btn.className = 'px-2.5 py-1.5 text-xs font-semibold rounded-lg border border-amber-300 bg-amber-50 text-amber-700';
+    btn.className = 'px-2 py-1.5 text-xs font-semibold rounded-lg border border-amber-300 bg-amber-50 text-amber-700';
   }
 }
 
@@ -143,10 +207,8 @@ function loadCurrentQuestion(shuffleOptions = false) {
   if (!filteredQuestions.length) return;
   const q = filteredQuestions[currentIndex];
 
-  // Save current ID to localStorage
   localStorage.setItem('pmp_last_q', q.id);
 
-  // Reset state for new question
   selectedOption = null;
   userPlacements = {};
   isChecked = false;
@@ -155,10 +217,14 @@ function loadCurrentQuestion(shuffleOptions = false) {
     q.options = [...q.options].sort(() => Math.random() - 0.5);
   }
 
-  // Populate top dropdown
+  // Populate top dropdown with status icons
   const select = document.getElementById('question-select');
   select.innerHTML = filteredQuestions
-    .map((item, idx) => `<option value="${idx}" ${idx === currentIndex ? 'selected' : ''}>Q${item.id} (${idx + 1}/${filteredQuestions.length})</option>`)
+    .map((item, idx) => {
+      const st = getQuestionStatus(item.id);
+      const icon = st === 'mastered' ? '🟢' : (st === 'weak' ? '🔴' : '⚪');
+      return `<option value="${idx}" ${idx === currentIndex ? 'selected' : ''}>${icon} Q${item.id} (${idx + 1}/${filteredQuestions.length})</option>`;
+    })
     .join('');
 
   // Bookmark button status
@@ -166,17 +232,38 @@ function loadCurrentQuestion(shuffleOptions = false) {
   const isBm = bookmarkedIds.includes(q.id);
   bmBtn.textContent = isBm ? '★' : '☆';
   bmBtn.className = isBm
-    ? 'p-2 text-sm rounded-lg border border-amber-300 bg-amber-50 text-amber-500 font-bold'
-    : 'p-2 text-sm rounded-lg border border-slate-300 bg-white text-slate-400';
+    ? 'p-1.5 text-sm rounded-lg border border-amber-300 bg-amber-50 text-amber-500 font-bold'
+    : 'p-1.5 text-sm rounded-lg border border-slate-300 bg-white text-slate-400';
 
-  // Badge & Scenario
+  // Badge & Personal History Badge
   document.getElementById('q-badge').textContent = q.type === 'ordering' ? 'Sequential Order' : 'Matching';
-  document.getElementById('scenario-text').innerHTML = formatInlineMarkdown(q.scenario);
+  renderQuestionHistoryBadge(q.id);
 
-  // Hide explanation
+  document.getElementById('scenario-text').innerHTML = formatInlineMarkdown(q.scenario);
   document.getElementById('explanation-card').classList.add('hidden');
 
   renderInteractiveArea();
+}
+
+function renderQuestionHistoryBadge(qId) {
+  const badge = document.getElementById('q-history-badge');
+  const s = getQStat(qId);
+  const status = getQuestionStatus(qId);
+
+  if (s.attempts === 0) {
+    badge.textContent = '🆕 Unseen';
+    badge.className = 'text-[11px] font-semibold px-2 py-0.5 rounded bg-slate-100 text-slate-500';
+    return;
+  }
+
+  const pct = Math.round((s.correct / s.attempts) * 100);
+  if (status === 'mastered') {
+    badge.textContent = `🟢 ${pct}% (${s.correct}/${s.attempts}) • 🔥${s.streak}`;
+    badge.className = 'text-[11px] font-semibold px-2 py-0.5 rounded bg-emerald-100 text-emerald-800';
+  } else {
+    badge.textContent = `🔴 ${pct}% (${s.correct}/${s.attempts}) • Streak: ${s.streak}`;
+    badge.className = 'text-[11px] font-semibold px-2 py-0.5 rounded bg-rose-100 text-rose-800';
+  }
 }
 
 function renderInteractiveArea() {
@@ -185,7 +272,6 @@ function renderInteractiveArea() {
   const optionsPool = document.getElementById('options-pool');
   const actionBtn = document.getElementById('action-btn');
 
-  // Determine which options are already placed in targets
   const placedValues = Object.values(userPlacements);
   const availableOptions = q.options.filter(opt => !placedValues.includes(opt));
 
@@ -194,7 +280,6 @@ function renderInteractiveArea() {
     const placedOpt = userPlacements[t.id];
     const isCorrect = placedOpt === t.answer;
 
-    // Styling based on state
     let cardBorder = 'border-slate-200 bg-white';
     let slotStyle = 'border-dashed border-slate-300 bg-slate-50 text-slate-400';
 
@@ -220,14 +305,12 @@ function renderInteractiveArea() {
           <div class="text-xs font-bold uppercase tracking-wide text-slate-400">${t.label}</div>
           ${t.prompt ? `<div class="text-sm text-slate-700 leading-snug">${formatInlineMarkdown(t.prompt)}</div>` : ''}
           
-          <!-- Drop Slot -->
           <div class="mt-1 px-3 py-2.5 rounded-lg border-2 text-sm flex items-center justify-between ${slotStyle}">
             <span>${placedOpt ? placedOpt : (selectedOption ? `Tap to place "${selectedOption}"` : 'Tap to place option')}</span>
             ${placedOpt && !isChecked ? '<span class="text-xs text-slate-400 ml-2">✕</span>' : ''}
             ${isChecked ? (isCorrect ? '<span>✅</span>' : '<span>❌</span>') : ''}
           </div>
 
-          <!-- Show correct answer if wrong -->
           ${isChecked && !isCorrect ? `
             <div class="text-xs text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-lg px-2.5 py-1.5 mt-1">
               <strong>Correct Answer:</strong> ${t.answer}
@@ -270,7 +353,7 @@ function renderInteractiveArea() {
   }
 }
 
-// --- INTERACTION HANDLERS (TAP & PLACE) ---
+// --- INTERACTION HANDLERS ---
 window.handleOptionTap = function(opt) {
   if (isChecked) return;
   selectedOption = (selectedOption === opt) ? null : opt;
@@ -280,7 +363,6 @@ window.handleOptionTap = function(opt) {
 window.handleTargetTap = function(targetId) {
   if (isChecked) return;
 
-  // If an option is selected in the dock, place it into this target
   if (selectedOption) {
     userPlacements[targetId] = selectedOption;
     selectedOption = null;
@@ -288,7 +370,6 @@ window.handleTargetTap = function(targetId) {
     return;
   }
 
-  // If no option is selected, tapping a filled target removes its option back to the dock
   if (userPlacements[targetId]) {
     delete userPlacements[targetId];
     renderInteractiveArea();
@@ -307,16 +388,20 @@ function checkCurrentAnswer() {
 
   const allCorrect = correctCount === q.targets.length;
 
-  // Update Wrong Answers Bank in localStorage
-  if (!allCorrect && !wrongIds.includes(q.id)) {
-    wrongIds.push(q.id);
-    localStorage.setItem('pmp_wrong', JSON.stringify(wrongIds));
-  } else if (allCorrect && wrongIds.includes(q.id)) {
-    wrongIds = wrongIds.filter(id => id !== q.id);
-    localStorage.setItem('pmp_wrong', JSON.stringify(wrongIds));
-  }
+  // Record Detailed Accuracy Stats
+  const prev = getQStat(q.id);
+  questionStats[q.id] = {
+    attempts: prev.attempts + 1,
+    correct: prev.correct + (allCorrect ? 1 : 0),
+    streak: allCorrect ? prev.streak + 1 : 0,
+    targetHits: prev.targetHits + correctCount,
+    targetTotal: prev.targetTotal + q.targets.length
+  };
+  localStorage.setItem('pmp_stats_v2', JSON.stringify(questionStats));
 
+  updateTopStatsUI();
   updateFilterButtonUI();
+  renderQuestionHistoryBadge(q.id);
   renderInteractiveArea();
 
   // Show explanation card
@@ -325,17 +410,91 @@ function checkCurrentAnswer() {
   const expText = document.getElementById('explanation-text');
 
   scoreBanner.innerHTML = allCorrect
-    ? `<span class="text-emerald-700">🎉 Perfect! (${correctCount}/${q.targets.length} correct)</span>`
-    : `<span class="text-rose-700">Keep practicing! You got ${correctCount} of ${q.targets.length} correct.</span>`;
+    ? `<span class="text-emerald-700">🎉 Perfect! (${correctCount}/${q.targets.length} correct) • Streak: 🔥${questionStats[q.id].streak}</span>`
+    : `<span class="text-rose-700">Keep practicing! You got ${correctCount} of ${q.targets.length} targets right.</span>`;
 
   expText.innerHTML = formatInlineMarkdown(q.explanation || 'No explanation provided.');
   expCard.classList.remove('hidden');
 
-  // Smooth scroll down to show explanation
   setTimeout(() => expCard.scrollIntoView({ behavior: 'smooth', block: 'nearest' }), 100);
 }
 
-// Simple formatter for bold/italic Markdown inside strings
+// --- STATS DASHBOARD MODAL ---
+function openStatsModal() {
+  let totalAttempts = 0;
+  let totalCorrect = 0;
+  let totalTargetHits = 0;
+  let totalTargets = 0;
+  let masteredCount = 0;
+  let weakCount = 0;
+  let unseenCount = 0;
+
+  const attemptedQuestions = [];
+
+  allQuestions.forEach(q => {
+    const s = getQStat(q.id);
+    totalAttempts += s.attempts;
+    totalCorrect += s.correct;
+    totalTargetHits += s.targetHits;
+    totalTargets += s.targetTotal;
+
+    const status = getQuestionStatus(q.id);
+    if (status === 'mastered') masteredCount++;
+    else if (status === 'weak') weakCount++;
+    else unseenCount++;
+
+    if (s.attempts > 0) {
+      attemptedQuestions.push({ q, s, acc: Math.round((s.correct / s.attempts) * 100) });
+    }
+  });
+
+  const qRate = totalAttempts > 0 ? Math.round((totalCorrect / totalAttempts) * 100) : 0;
+  const tRate = totalTargets > 0 ? Math.round((totalTargetHits / totalTargets) * 100) : 0;
+
+  document.getElementById('stat-q-rate').textContent = `${qRate}%`;
+  document.getElementById('stat-q-sub').textContent = `${totalCorrect} / ${totalAttempts} perfect attempts`;
+  document.getElementById('stat-t-rate').textContent = `${tRate}%`;
+  document.getElementById('stat-t-sub').textContent = `${totalTargetHits} / ${totalTargets} targets matched`;
+
+  document.getElementById('stat-mastered-count').textContent = masteredCount;
+  document.getElementById('stat-weak-count').textContent = weakCount;
+  document.getElementById('stat-unseen-count').textContent = unseenCount;
+
+  // Populate Weakest Questions list (lowest accuracy first)
+  const weakestList = document.getElementById('weakest-list');
+  const weakest = attemptedQuestions
+    .filter(item => getQuestionStatus(item.q.id) === 'weak')
+    .sort((a, b) => a.acc - b.acc)
+    .slice(0, 8);
+
+  if (weakest.length === 0) {
+    weakestList.innerHTML = `<div class="text-xs text-slate-400 italic py-2">No weak questions recorded yet! Answer some questions to see your weak spots here.</div>`;
+  } else {
+    weakestList.innerHTML = weakest.map(item => `
+      <div onclick="jumpToQuestionFromModal(${item.q.id})" class="p-2.5 rounded-lg border border-rose-200 bg-rose-50/50 hover:bg-rose-100/70 flex items-center justify-between cursor-pointer transition">
+        <div class="text-xs font-medium text-slate-800 truncate pr-2">
+          <strong>Q${item.q.id}:</strong> ${item.q.scenario.replace(/\*\*/g, '')}
+        </div>
+        <span class="shrink-0 text-[11px] font-bold px-2 py-0.5 rounded bg-rose-200 text-rose-800">
+          ${item.acc}% (${item.s.correct}/${item.s.attempts})
+        </span>
+      </div>
+    `).join('');
+  }
+
+  document.getElementById('stats-modal').classList.remove('hidden');
+}
+
+window.selectFilterFromModal = function(mode) {
+  document.getElementById('stats-modal').classList.add('hidden');
+  applyFilter(mode);
+};
+
+window.jumpToQuestionFromModal = function(qId) {
+  document.getElementById('stats-modal').classList.add('hidden');
+  applyFilter('all', qId);
+};
+
 function formatInlineMarkdown(text) {
   return text
     .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
@@ -396,9 +555,27 @@ function setupEventListeners() {
     loadCurrentQuestion();
   });
 
-  // Cycle through All -> Weak -> Bookmarked
+  // Cycle through All -> Weak -> Unseen -> Bookmarked
   document.getElementById('filter-btn').addEventListener('click', () => {
-    const nextMode = filterMode === 'all' ? 'wrong' : (filterMode === 'wrong' ? 'bookmarked' : 'all');
+    const order = ['all', 'weak', 'unseen', 'bookmarked'];
+    const nextMode = order[(order.indexOf(filterMode) + 1) % order.length];
     applyFilter(nextMode);
+  });
+
+  // Stats Modal Listeners
+  document.getElementById('stats-btn').addEventListener('click', openStatsModal);
+  document.getElementById('close-stats-btn').addEventListener('click', () => {
+    document.getElementById('stats-modal').classList.add('hidden');
+  });
+
+  document.getElementById('reset-stats-btn').addEventListener('click', () => {
+    if (confirm('Are you sure you want to reset all your accuracy and mastery statistics?')) {
+      questionStats = {};
+      localStorage.removeItem('pmp_stats_v2');
+      localStorage.removeItem('pmp_wrong');
+      updateTopStatsUI();
+      openStatsModal();
+      loadCurrentQuestion();
+    }
   });
 }
