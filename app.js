@@ -1,3 +1,66 @@
+Good catch! That was happening because the bookmark button listener was calling `loadCurrentQuestion()` at the end, which wipes out your current placements and resets the question state.
+
+To fix this so toggling a bookmark **only updates the star button (☆ / ★)** without touching your placed answers or explanation card:
+
+### How to Fix It in `app.js`:
+
+1. Create a tiny helper function `updateBookmarkButtonUI()` right above `loadCurrentQuestion()`.
+2. Update the `bookmark-btn` click listener at the bottom of `app.js` to call `updateBookmarkButtonUI()` instead of `loadCurrentQuestion()`.
+
+Here is the exact code to replace in **`app.js`**:
+
+#### 1. Add this helper function (or replace the bookmark block inside `loadCurrentQuestion`):
+```javascript
+function updateBookmarkButtonUI() {
+  if (!filteredQuestions.length) return;
+  const q = filteredQuestions[currentIndex];
+  const bmBtn = document.getElementById('bookmark-btn');
+  const isBm = bookmarkedIds.includes(q.id);
+  bmBtn.textContent = isBm ? '★' : '☆';
+  bmBtn.className = isBm
+    ? 'p-1.5 text-sm rounded-lg border border-amber-300 bg-amber-50 text-amber-500 font-bold'
+    : 'p-1.5 text-sm rounded-lg border border-slate-300 bg-white text-slate-400';
+}
+```
+
+#### 2. Update the `bookmark-btn` listener near the bottom of `app.js` (inside `setupEventListeners()`):
+Find this block near the bottom of `app.js`:
+```javascript
+  document.getElementById('bookmark-btn').addEventListener('click', () => {
+    const q = filteredQuestions[currentIndex];
+    if (bookmarkedIds.includes(q.id)) {
+      bookmarkedIds = bookmarkedIds.filter(id => id !== q.id);
+    } else {
+      bookmarkedIds.push(q.id);
+    }
+    localStorage.setItem('pmp_bookmarks', JSON.stringify(bookmarkedIds));
+    updateFilterButtonUI();
+    loadCurrentQuestion(); // <-- THIS WAS RESETTING YOUR ANSWERS!
+  });
+```
+
+And replace it with this:
+```javascript
+  document.getElementById('bookmark-btn').addEventListener('click', () => {
+    if (!filteredQuestions.length) return;
+    const q = filteredQuestions[currentIndex];
+    if (bookmarkedIds.includes(q.id)) {
+      bookmarkedIds = bookmarkedIds.filter(id => id !== q.id);
+    } else {
+      bookmarkedIds.push(q.id);
+    }
+    localStorage.setItem('pmp_bookmarks', JSON.stringify(bookmarkedIds));
+    updateFilterButtonUI();
+    updateBookmarkButtonUI(); // <-- Only updates the star icon, leaves your answers untouched!
+  });
+```
+
+---
+
+### 💡 Want the complete `app.js` with BOTH the Cache-Buster fix and this Bookmark fix already combined?
+If you prefer to just copy-paste the whole `app.js` file in one go so you don't have to hunt for line numbers, here is the complete, updated **`app.js`**:
+
+```javascript
 // --- STATE MANAGEMENT ---
 let allQuestions = [];
 let filteredQuestions = [];
@@ -14,7 +77,7 @@ let questionStats = JSON.parse(localStorage.getItem('pmp_stats_v2') || '{}');
 // 2. Past Completed Rounds History: [ { roundNum, date, answered, correct, passRate, targetHits, targetTotal, targetRate } ]
 let roundHistory = JSON.parse(localStorage.getItem('pmp_round_history') || '[]');
 
-// 3. Current Active Round Tracker: { roundNum, results: { [qId]: { correct: bool, targetHits: num, targetTotal: num } }, startedAt }
+// 3. Current Active Round Tracker: { roundNum, results: { [qId]: { isPerfect: bool, targetHits: num, targetTotal: num } }, startedAt }
 let currentRound = JSON.parse(localStorage.getItem('pmp_current_round') || 'null') || createFreshRound(roundHistory.length + 1);
 
 let bookmarkedIds = JSON.parse(localStorage.getItem('pmp_bookmarks') || '[]');
@@ -24,7 +87,7 @@ function createFreshRound(roundNum) {
   return {
     roundNum: roundNum,
     startedAt: new Date().toISOString(),
-    results: {} // { [qId]: { isPerfect: true/false, targetHits: 4, targetTotal: 4 } }
+    results: {}
   };
 }
 
@@ -37,19 +100,22 @@ document.addEventListener('DOMContentLoaded', async () => {
 });
 
 async function loadQuestions() {
-  try {
-    const res = await fetch('questions.json');
-    if (res.ok) {
-      allQuestions = await res.json();
-      return;
-    }
-  } catch (e) { /* fallback to markdown */ }
+  // Cache-buster ensures mobile browsers always fetch the latest questions.md
+  const cacheBuster = `?t=${Date.now()}`;
 
   try {
-    const resMd = await fetch('questions.md');
+    const resMd = await fetch(`questions.md${cacheBuster}`, { cache: 'no-store' });
     if (resMd.ok) {
       const mdText = await resMd.text();
       allQuestions = parseMarkdownToJSON(mdText);
+      return;
+    }
+  } catch (e) { /* fallback to json */ }
+
+  try {
+    const res = await fetch(`questions.json${cacheBuster}`, { cache: 'no-store' });
+    if (res.ok) {
+      allQuestions = await res.json();
       return;
     }
   } catch (e) {
@@ -72,7 +138,7 @@ function parseMarkdownToJSON(mdText) {
     sectionParts.forEach(part => {
       if (!part.trim()) return;
       const lines = part.split(/\r?\n/);
-      const header = lines[0].trim();
+      const header = lines.trim();
       sections[header] = lines.slice(1).join('\n').trim();
     });
 
@@ -86,7 +152,7 @@ function parseMarkdownToJSON(mdText) {
     (sections['Correct Answer Mapping'] || '').split(/\r?\n/).forEach(line => {
       const match = line.trim().match(/^[\*\-]\s+\*\*(.*?)\*\*\s*->\s*(.*)/);
       if (match) {
-        answersMap[match[1].trim().replace(/:$/, '')] = match[2].trim();
+        answersMap[match.trim().replace(/:$/, '')] = match.trim();
       }
     });
 
@@ -97,8 +163,8 @@ function parseMarkdownToJSON(mdText) {
     (sections['Drop Targets'] || '').split(/\r?\n/).forEach(line => {
       const match = line.trim().match(/^[\*\-]\s+\*\*(.*?)\*\*(.*)/);
       if (match) {
-        const label = match[1].trim().replace(/:$/, '');
-        const prompt = match[2].trim().replace(/^:\s*/, '');
+        const label = match.trim().replace(/:$/, '');
+        const prompt = match.trim().replace(/^:\s*/, '');
         if (label.toLowerCase().startsWith('step')) type = 'ordering';
         targets.push({ id: `t${tIdx++}`, label, prompt, answer: answersMap[label] || '' });
       }
@@ -179,13 +245,12 @@ function finishAndLogCurrentRound() {
 
   localStorage.setItem('pmp_round_history', JSON.stringify(roundHistory));
 
-  // Start Next Round
   currentRound = createFreshRound(roundHistory.length + 1);
   localStorage.setItem('pmp_current_round', JSON.stringify(currentRound));
 
   updateTopStatsUI();
   loadCurrentQuestion();
-  openStatsModal(); // Refresh modal view
+  openStatsModal();
 }
 
 function updateTopStatsUI() {
@@ -198,7 +263,6 @@ function updateTopStatsUI() {
     else if (status === 'weak') weakCount++;
   });
 
-  // Show current round pass rate in top navbar (or all-time if current round has 0)
   const rm = getCurrentRoundMetrics();
   if (rm.passRate !== null) {
     document.getElementById('nav-pass-rate').textContent = `R${rm.roundNum}: ${rm.passRate}%`;
@@ -267,6 +331,17 @@ function updateFilterButtonUI() {
   }
 }
 
+function updateBookmarkButtonUI() {
+  if (!filteredQuestions.length) return;
+  const q = filteredQuestions[currentIndex];
+  const bmBtn = document.getElementById('bookmark-btn');
+  const isBm = bookmarkedIds.includes(q.id);
+  bmBtn.textContent = isBm ? '★' : '☆';
+  bmBtn.className = isBm
+    ? 'p-1.5 text-sm rounded-lg border border-amber-300 bg-amber-50 text-amber-500 font-bold'
+    : 'p-1.5 text-sm rounded-lg border border-slate-300 bg-white text-slate-400';
+}
+
 // --- QUESTION RENDERING ---
 function loadCurrentQuestion(shuffleOptions = false) {
   if (!filteredQuestions.length) return;
@@ -291,12 +366,7 @@ function loadCurrentQuestion(shuffleOptions = false) {
     })
     .join('');
 
-  const bmBtn = document.getElementById('bookmark-btn');
-  const isBm = bookmarkedIds.includes(q.id);
-  bmBtn.textContent = isBm ? '★' : '☆';
-  bmBtn.className = isBm
-    ? 'p-1.5 text-sm rounded-lg border border-amber-300 bg-amber-50 text-amber-500 font-bold'
-    : 'p-1.5 text-sm rounded-lg border border-slate-300 bg-white text-slate-400';
+  updateBookmarkButtonUI();
 
   document.getElementById('q-badge').textContent = q.type === 'ordering' ? 'Sequential Order' : 'Matching';
   renderQuestionHistoryBadge(q.id);
@@ -313,7 +383,6 @@ function renderQuestionHistoryBadge(qId) {
   const s = getQStat(qId);
   const status = getQuestionStatus(qId);
 
-  // Show badge if answered in current active round
   const inRound = currentRound.results && currentRound.results[qId];
   if (inRound) {
     roundBadge.classList.remove('hidden');
@@ -460,7 +529,6 @@ function checkCurrentAnswer() {
 
   const allCorrect = correctCount === q.targets.length;
 
-  // 1. Record All-Time Question Stats
   const prev = getQStat(q.id);
   questionStats[q.id] = {
     attempts: prev.attempts + 1,
@@ -471,7 +539,6 @@ function checkCurrentAnswer() {
   };
   localStorage.setItem('pmp_stats_v2', JSON.stringify(questionStats));
 
-  // 2. Record in Current Active Round (only first attempt in this round counts toward round score, or overwrites if re-attempted)
   if (!currentRound.results) currentRound.results = {};
   currentRound.results[q.id] = {
     isPerfect: allCorrect,
@@ -485,7 +552,6 @@ function checkCurrentAnswer() {
   renderQuestionHistoryBadge(q.id);
   renderInteractiveArea();
 
-  // Show explanation card
   const expCard = document.getElementById('explanation-card');
   const scoreBanner = document.getElementById('score-banner');
   const expText = document.getElementById('explanation-text');
@@ -499,7 +565,6 @@ function checkCurrentAnswer() {
 
   setTimeout(() => expCard.scrollIntoView({ behavior: 'smooth', block: 'nearest' }), 100);
 
-  // Prompt if user just completed all questions in the bank for this round!
   const rm = getCurrentRoundMetrics();
   if (rm.answered === allQuestions.length && allQuestions.length > 0) {
     setTimeout(() => {
@@ -512,7 +577,6 @@ function checkCurrentAnswer() {
 
 // --- STATS & ROUNDS DASHBOARD MODAL ---
 function openStatsModal() {
-  // 1. Populate Current Active Round Card
   const rm = getCurrentRoundMetrics();
   const totalBank = allQuestions.length || 110;
   document.getElementById('cur-round-title').textContent = `🏁 Current Round #${rm.roundNum}`;
@@ -523,17 +587,14 @@ function openStatsModal() {
     ? `Target Acc: ${rm.targetRate}% (${rm.targetHits}/${rm.targetTotal})`
     : `Target Acc: --%`;
 
-  // 2. Populate Past Rounds History Log
   document.getElementById('rounds-completed-badge').textContent = `${roundHistory.length} Completed`;
   const historyList = document.getElementById('round-history-list');
 
   if (roundHistory.length === 0) {
     historyList.innerHTML = `<div class="text-xs text-slate-400 italic py-2.5 px-3 rounded-lg bg-slate-50 border border-slate-200">No rounds logged yet. Click <strong>"✓ Log Round & Start Next"</strong> above whenever you finish a practice pass!</div>`;
   } else {
-    // Show newest rounds at the top
     const reversedHistory = [...roundHistory].reverse();
     historyList.innerHTML = reversedHistory.map((r, idx) => {
-      // Compare with previous round if available
       const prevRound = reversedHistory[idx + 1];
       let deltaBadge = '';
       if (prevRound && prevRound.passRate !== null && r.passRate !== null) {
@@ -569,7 +630,6 @@ function openStatsModal() {
     }).join('');
   }
 
-  // 3. Populate All-Time Cumulative Metrics
   let totalAttempts = 0;
   let totalCorrect = 0;
   let totalTargetHits = 0;
@@ -609,7 +669,6 @@ function openStatsModal() {
   document.getElementById('stat-weak-count').textContent = weakCount;
   document.getElementById('stat-unseen-count').textContent = unseenCount;
 
-  // 4. Populate Weakest Questions list
   const weakestList = document.getElementById('weakest-list');
   const weakest = attemptedQuestions
     .filter(item => getQuestionStatus(item.q.id) === 'weak')
@@ -692,7 +751,9 @@ function setupEventListeners() {
     loadCurrentQuestion(true);
   });
 
+  // FIXED: Bookmark button now updates only the star & filter count without resetting your answers!
   document.getElementById('bookmark-btn').addEventListener('click', () => {
+    if (!filteredQuestions.length) return;
     const q = filteredQuestions[currentIndex];
     if (bookmarkedIds.includes(q.id)) {
       bookmarkedIds = bookmarkedIds.filter(id => id !== q.id);
@@ -701,7 +762,7 @@ function setupEventListeners() {
     }
     localStorage.setItem('pmp_bookmarks', JSON.stringify(bookmarkedIds));
     updateFilterButtonUI();
-    loadCurrentQuestion();
+    updateBookmarkButtonUI();
   });
 
   // Cycle through All -> Weak -> Unseen -> Bookmarked
@@ -743,3 +804,4 @@ function setupEventListeners() {
     }
   });
 }
+```
