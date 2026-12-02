@@ -14,7 +14,7 @@ let questionStats = JSON.parse(localStorage.getItem('pmp_stats_v2') || '{}');
 // 2. Past Completed Rounds History: [ { roundNum, date, answered, correct, passRate, targetHits, targetTotal, targetRate } ]
 let roundHistory = JSON.parse(localStorage.getItem('pmp_round_history') || '[]');
 
-// 3. Current Active Round Tracker: { roundNum, results: { [qId]: { correct: bool, targetHits: num, targetTotal: num } }, startedAt }
+// 3. Current Active Round Tracker: { roundNum, results: { [qId]: { isPerfect: bool, targetHits: num, targetTotal: num } }, startedAt }
 let currentRound = JSON.parse(localStorage.getItem('pmp_current_round') || 'null') || createFreshRound(roundHistory.length + 1);
 
 let bookmarkedIds = JSON.parse(localStorage.getItem('pmp_bookmarks') || '[]');
@@ -24,7 +24,7 @@ function createFreshRound(roundNum) {
   return {
     roundNum: roundNum,
     startedAt: new Date().toISOString(),
-    results: {} // { [qId]: { isPerfect: true/false, targetHits: 4, targetTotal: 4 } }
+    results: {}
   };
 }
 
@@ -37,24 +37,33 @@ document.addEventListener('DOMContentLoaded', async () => {
 });
 
 async function loadQuestions() {
-  try {
-    const res = await fetch('questions.json');
-    if (res.ok) {
-      allQuestions = await res.json();
-      return;
-    }
-  } catch (e) { /* fallback to markdown */ }
+  const cacheBuster = '?t=' + Date.now();
 
   try {
-    const resMd = await fetch('questions.md');
+    // 1. Load questions.md first (always fresh, bypasses browser cache)
+    const resMd = await fetch('questions.md' + cacheBuster, { cache: 'no-store' });
     if (resMd.ok) {
       const mdText = await resMd.text();
-      allQuestions = parseMarkdownToJSON(mdText);
+      const parsed = parseMarkdownToJSON(mdText);
+      if (parsed.length > 0) {
+        allQuestions = parsed;
+        return;
+      }
+    }
+
+    // 2. Fallback to questions.json if questions.md is not found
+    const resJson = await fetch('questions.json' + cacheBuster, { cache: 'no-store' });
+    if (resJson.ok) {
+      allQuestions = await resJson.json();
       return;
     }
-  } catch (e) {
+
     document.getElementById('scenario-text').textContent =
-      'Error loading questions. Ensure questions.md or questions.json is in the repository.';
+      'Could not find questions.md or questions.json in your repository.';
+  } catch (err) {
+    console.error('Error loading questions:', err);
+    document.getElementById('scenario-text').textContent =
+      'Error loading questions. Ensure questions.md is in the same folder.';
   }
 }
 
@@ -179,13 +188,12 @@ function finishAndLogCurrentRound() {
 
   localStorage.setItem('pmp_round_history', JSON.stringify(roundHistory));
 
-  // Start Next Round
   currentRound = createFreshRound(roundHistory.length + 1);
   localStorage.setItem('pmp_current_round', JSON.stringify(currentRound));
 
   updateTopStatsUI();
   loadCurrentQuestion();
-  openStatsModal(); // Refresh modal view
+  openStatsModal();
 }
 
 function updateTopStatsUI() {
@@ -198,7 +206,6 @@ function updateTopStatsUI() {
     else if (status === 'weak') weakCount++;
   });
 
-  // Show current round pass rate in top navbar (or all-time if current round has 0)
   const rm = getCurrentRoundMetrics();
   if (rm.passRate !== null) {
     document.getElementById('nav-pass-rate').textContent = `R${rm.roundNum}: ${rm.passRate}%`;
@@ -320,7 +327,6 @@ function renderQuestionHistoryBadge(qId) {
   const s = getQStat(qId);
   const status = getQuestionStatus(qId);
 
-  // Show badge if answered in current active round
   const inRound = currentRound.results && currentRound.results[qId];
   if (inRound) {
     roundBadge.classList.remove('hidden');
@@ -467,7 +473,6 @@ function checkCurrentAnswer() {
 
   const allCorrect = correctCount === q.targets.length;
 
-  // 1. Record All-Time Question Stats
   const prev = getQStat(q.id);
   questionStats[q.id] = {
     attempts: prev.attempts + 1,
@@ -478,7 +483,6 @@ function checkCurrentAnswer() {
   };
   localStorage.setItem('pmp_stats_v2', JSON.stringify(questionStats));
 
-  // 2. Record in Current Active Round (only first attempt in this round counts toward round score, or overwrites if re-attempted)
   if (!currentRound.results) currentRound.results = {};
   currentRound.results[q.id] = {
     isPerfect: allCorrect,
@@ -492,7 +496,6 @@ function checkCurrentAnswer() {
   renderQuestionHistoryBadge(q.id);
   renderInteractiveArea();
 
-  // Show explanation card
   const expCard = document.getElementById('explanation-card');
   const scoreBanner = document.getElementById('score-banner');
   const expText = document.getElementById('explanation-text');
@@ -506,7 +509,6 @@ function checkCurrentAnswer() {
 
   setTimeout(() => expCard.scrollIntoView({ behavior: 'smooth', block: 'nearest' }), 100);
 
-  // Prompt if user just completed all questions in the bank for this round!
   const rm = getCurrentRoundMetrics();
   if (rm.answered === allQuestions.length && allQuestions.length > 0) {
     setTimeout(() => {
@@ -519,7 +521,6 @@ function checkCurrentAnswer() {
 
 // --- STATS & ROUNDS DASHBOARD MODAL ---
 function openStatsModal() {
-  // 1. Populate Current Active Round Card
   const rm = getCurrentRoundMetrics();
   const totalBank = allQuestions.length || 110;
   document.getElementById('cur-round-title').textContent = `🏁 Current Round #${rm.roundNum}`;
@@ -530,17 +531,14 @@ function openStatsModal() {
     ? `Target Acc: ${rm.targetRate}% (${rm.targetHits}/${rm.targetTotal})`
     : `Target Acc: --%`;
 
-  // 2. Populate Past Rounds History Log
   document.getElementById('rounds-completed-badge').textContent = `${roundHistory.length} Completed`;
   const historyList = document.getElementById('round-history-list');
 
   if (roundHistory.length === 0) {
     historyList.innerHTML = `<div class="text-xs text-slate-400 italic py-2.5 px-3 rounded-lg bg-slate-50 border border-slate-200">No rounds logged yet. Click <strong>"✓ Log Round & Start Next"</strong> above whenever you finish a practice pass!</div>`;
   } else {
-    // Show newest rounds at the top
     const reversedHistory = [...roundHistory].reverse();
     historyList.innerHTML = reversedHistory.map((r, idx) => {
-      // Compare with previous round if available
       const prevRound = reversedHistory[idx + 1];
       let deltaBadge = '';
       if (prevRound && prevRound.passRate !== null && r.passRate !== null) {
@@ -576,7 +574,6 @@ function openStatsModal() {
     }).join('');
   }
 
-  // 3. Populate All-Time Cumulative Metrics
   let totalAttempts = 0;
   let totalCorrect = 0;
   let totalTargetHits = 0;
@@ -616,7 +613,6 @@ function openStatsModal() {
   document.getElementById('stat-weak-count').textContent = weakCount;
   document.getElementById('stat-unseen-count').textContent = unseenCount;
 
-  // 4. Populate Weakest Questions list
   const weakestList = document.getElementById('weakest-list');
   const weakest = attemptedQuestions
     .filter(item => getQuestionStatus(item.q.id) === 'weak')
