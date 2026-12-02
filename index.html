@@ -27,7 +27,7 @@
         <button id="prev-btn" class="p-2 rounded-lg bg-slate-100 hover:bg-slate-200 active:scale-95 text-slate-700 font-bold text-xs">
           &larr;
         </button>
-        <select id="question-select" class="bg-slate-100 font-semibold text-xs sm:text-sm rounded-lg px-2 py-2 border border-slate-200 focus:outline-none max-w-[130px] sm:max-w-none">
+        <select id="question-select" class="bg-slate-100 font-semibold text-xs sm:text-sm rounded-lg px-2 py-2 border border-slate-200 focus:outline-none max-w-[125px] sm:max-w-none">
           <!-- Populated by JS -->
         </select>
         <button id="next-btn" class="p-2 rounded-lg bg-slate-100 hover:bg-slate-200 active:scale-95 text-slate-700 font-bold text-xs">
@@ -40,7 +40,7 @@
         <button id="filter-btn" class="px-2 py-1.5 text-xs font-semibold rounded-lg border border-slate-300 bg-white text-slate-700">
           All
         </button>
-        <button id="stats-btn" title="Open Performance Stats" class="px-2 py-1.5 text-xs font-semibold rounded-lg border border-indigo-200 bg-indigo-50 text-indigo-700 flex items-center gap-1">
+        <button id="stats-btn" title="Open Performance & Round History" class="px-2 py-1.5 text-xs font-semibold rounded-lg border border-indigo-200 bg-indigo-50 text-indigo-700 flex items-center gap-1">
           📊 <span id="nav-pass-rate">--%</span>
         </button>
         <button id="shuffle-btn" title="Shuffle Options" class="p-1.5 text-xs font-semibold rounded-lg border border-slate-300 bg-white text-slate-600">
@@ -60,13 +60,17 @@
     <!-- Scenario / Prompt Card -->
     <div class="bg-white rounded-xl p-4 shadow-sm border border-slate-200">
       <div class="flex flex-wrap items-center justify-between gap-2 mb-1.5">
-        <div class="flex items-center gap-1.5">
+        <div class="flex items-center gap-1.5 flex-wrap">
           <span id="q-badge" class="text-[11px] font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-indigo-50 text-indigo-600">
             Matching
           </span>
           <!-- Personal Accuracy History Badge for this Question -->
           <span id="q-history-badge" class="text-[11px] font-semibold px-2 py-0.5 rounded bg-slate-100 text-slate-500">
             🆕 Unseen
+          </span>
+          <!-- Badge showing if answered in Current Round -->
+          <span id="q-round-badge" class="hidden text-[10px] font-bold px-1.5 py-0.5 rounded bg-amber-100 text-amber-800">
+            R1 ✓
           </span>
         </div>
         <button id="reset-q-btn" class="text-xs text-slate-400 hover:text-slate-600 underline">
@@ -120,55 +124,91 @@
     </div>
   </footer>
 
-  <!-- 📊 STATS & WEAKNESS DASHBOARD MODAL -->
+  <!-- 📊 STATS, ROUNDS HISTORY & WEAKNESS DASHBOARD MODAL -->
   <div id="stats-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
-    <div class="bg-white w-full max-w-lg rounded-t-2xl sm:rounded-2xl p-5 shadow-xl max-h-[85vh] overflow-y-auto space-y-4">
+    <div class="bg-white w-full max-w-lg rounded-t-2xl sm:rounded-2xl p-5 shadow-xl max-h-[88vh] overflow-y-auto space-y-4">
       
+      <!-- Modal Header -->
       <div class="flex items-center justify-between border-b border-slate-100 pb-3">
-        <h2 class="text-base font-bold text-slate-800 flex items-center gap-2">📊 Your Study Analytics</h2>
+        <h2 class="text-base font-bold text-slate-800 flex items-center gap-2">📊 Study Analytics & Rounds</h2>
         <button id="close-stats-btn" class="p-1.5 rounded-lg bg-slate-100 text-slate-500 hover:bg-slate-200 text-xs font-bold">✕</button>
       </div>
 
-      <!-- Key Metrics Grid -->
-      <div class="grid grid-cols-2 gap-3">
-        <div class="bg-indigo-50/70 border border-indigo-100 rounded-xl p-3 text-center">
-          <div class="text-[11px] font-bold uppercase text-indigo-500">Question Pass Rate</div>
-          <div id="stat-q-rate" class="text-2xl font-extrabold text-indigo-700 mt-0.5">0%</div>
-          <div id="stat-q-sub" class="text-[11px] text-slate-500 mt-0.5">0 / 0 perfect</div>
+      <!-- 🏁 CURRENT ACTIVE ROUND CARD -->
+      <div class="bg-slate-900 text-white rounded-xl p-3.5 space-y-2.5 shadow-xs">
+        <div class="flex items-center justify-between">
+          <div>
+            <span id="cur-round-title" class="text-xs font-bold uppercase tracking-wider text-indigo-300">🏁 Current Round #1</span>
+            <div id="cur-round-progress" class="text-sm font-bold mt-0.5">0 / 110 Questions Answered</div>
+          </div>
+          <div class="text-right">
+            <div id="cur-round-rate" class="text-xl font-extrabold text-emerald-400">--%</div>
+            <div class="text-[10px] text-slate-400 uppercase">Round Pass Rate</div>
+          </div>
         </div>
-        <div class="bg-emerald-50/70 border border-emerald-100 rounded-xl p-3 text-center">
-          <div class="text-[11px] font-bold uppercase text-emerald-600">Target Accuracy</div>
-          <div id="stat-t-rate" class="text-2xl font-extrabold text-emerald-700 mt-0.5">0%</div>
-          <div id="stat-t-sub" class="text-[11px] text-slate-500 mt-0.5">0 / 0 targets matched</div>
+        <!-- Current Round Progress Bar -->
+        <div class="w-full h-2 bg-slate-700 rounded-full overflow-hidden">
+          <div id="cur-round-bar" class="bg-indigo-400 h-full transition-all duration-300" style="width: 0%"></div>
+        </div>
+        <div class="flex items-center justify-between pt-1">
+          <span id="cur-round-targets" class="text-[11px] text-slate-300">Target Accuracy: --%</span>
+          <button id="finish-round-btn" class="px-3 py-1.5 rounded-lg bg-indigo-500 hover:bg-indigo-400 active:scale-95 text-white text-xs font-bold transition">
+            ✓ Log Round & Start Next
+          </button>
+        </div>
+      </div>
+
+      <!-- 📈 PAST ROUNDS HISTORY LOG -->
+      <div>
+        <div class="flex items-center justify-between mb-1.5">
+          <span class="text-xs font-bold uppercase tracking-wider text-slate-400">📈 Past Rounds History</span>
+          <span id="rounds-completed-badge" class="text-[11px] font-semibold text-slate-400">0 Completed</span>
+        </div>
+        <div id="round-history-list" class="space-y-1.5 max-h-40 overflow-y-auto">
+          <!-- Populated by JS -->
+        </div>
+      </div>
+
+      <!-- All-Time Cumulative Metrics Grid -->
+      <div>
+        <div class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-1.5">All-Time Cumulative Accuracy</div>
+        <div class="grid grid-cols-2 gap-3">
+          <div class="bg-indigo-50/70 border border-indigo-100 rounded-xl p-2.5 text-center">
+            <div class="text-[10px] font-bold uppercase text-indigo-500">All-Time Pass Rate</div>
+            <div id="stat-q-rate" class="text-xl font-extrabold text-indigo-700 mt-0.5">0%</div>
+            <div id="stat-q-sub" class="text-[11px] text-slate-500">0 / 0 perfect</div>
+          </div>
+          <div class="bg-emerald-50/70 border border-emerald-100 rounded-xl p-2.5 text-center">
+            <div class="text-[10px] font-bold uppercase text-emerald-600">All-Time Target Acc.</div>
+            <div id="stat-t-rate" class="text-xl font-extrabold text-emerald-700 mt-0.5">0%</div>
+            <div id="stat-t-sub" class="text-[11px] text-slate-500">0 / 0 targets</div>
+          </div>
         </div>
       </div>
 
       <!-- Question Bank Breakdown (Quick Filter Buttons) -->
       <div>
-        <div class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">Question Bank Breakdown (Tap to Filter)</div>
+        <div class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-1.5">Mastery Breakdown (Tap to Filter)</div>
         <div class="grid grid-cols-3 gap-2 text-center">
-          <button onclick="selectFilterFromModal('all')" class="p-2.5 rounded-xl border border-emerald-200 bg-emerald-50 text-emerald-800 hover:bg-emerald-100 transition">
-            <div id="stat-mastered-count" class="text-lg font-bold">0</div>
+          <button onclick="selectFilterFromModal('all')" class="p-2 rounded-xl border border-emerald-200 bg-emerald-50 text-emerald-800 hover:bg-emerald-100 transition">
+            <div id="stat-mastered-count" class="text-base font-bold">0</div>
             <div class="text-[11px] font-semibold">🟢 Mastered</div>
           </button>
-          <button onclick="selectFilterFromModal('weak')" class="p-2.5 rounded-xl border border-rose-200 bg-rose-50 text-rose-800 hover:bg-rose-100 transition">
-            <div id="stat-weak-count" class="text-lg font-bold">0</div>
+          <button onclick="selectFilterFromModal('weak')" class="p-2 rounded-xl border border-rose-200 bg-rose-50 text-rose-800 hover:bg-rose-100 transition">
+            <div id="stat-weak-count" class="text-base font-bold">0</div>
             <div class="text-[11px] font-semibold">🔴 Weak</div>
           </button>
-          <button onclick="selectFilterFromModal('unseen')" class="p-2.5 rounded-xl border border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100 transition">
-            <div id="stat-unseen-count" class="text-lg font-bold">0</div>
+          <button onclick="selectFilterFromModal('unseen')" class="p-2 rounded-xl border border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100 transition">
+            <div id="stat-unseen-count" class="text-base font-bold">0</div>
             <div class="text-[11px] font-semibold">⚪ Unseen</div>
           </button>
         </div>
-        <p class="text-[11px] text-slate-400 mt-1.5">
-          *A question becomes <strong>Mastered</strong> when you get 100% on it twice in a row (🔥2 streak) or maintain $\ge 80\%$ accuracy.
-        </p>
       </div>
 
       <!-- Top Weakest Questions List -->
       <div>
-        <div class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">🚨 Top Weakest Questions (Tap to Practice)</div>
-        <div id="weakest-list" class="space-y-1.5 max-h-44 overflow-y-auto">
+        <div class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-1.5">🚨 Top Weakest Questions (Tap to Jump)</div>
+        <div id="weakest-list" class="space-y-1.5 max-h-36 overflow-y-auto">
           <!-- Populated by JS -->
         </div>
       </div>
@@ -176,10 +216,10 @@
       <!-- Footer Actions -->
       <div class="pt-2 border-t border-slate-100 flex justify-between items-center">
         <button id="reset-stats-btn" class="text-xs text-rose-600 hover:underline font-medium">
-          🗑️ Reset All Study History
+          🗑️ Reset All Data
         </button>
         <button onclick="selectFilterFromModal('weak')" class="px-4 py-2 rounded-xl bg-indigo-600 text-white text-xs font-bold shadow-xs hover:bg-indigo-700">
-          Practice Weak Questions &rarr;
+          Drill Weak Questions &rarr;
         </button>
       </div>
 
