@@ -1,10 +1,3 @@
-Here is your exact `app.js` file with the **Bookmark enhancement** applied so that clicking the Bookmark (`☆` / `★`) button **only updates the star icon and saved counter** without resetting your placed answers or hiding the explanation card.
-
-### What was changed from your base file:
-1. Extracted the star icon styling into a helper function `updateBookmarkButtonUI()`.
-2. In `setupEventListeners()`, replaced `loadCurrentQuestion()` inside the `bookmark-btn` listener with `updateBookmarkButtonUI()` so your answered question stays completely intact.
-
-```javascript
 // --- STATE MANAGEMENT ---
 let allQuestions = [];
 let filteredQuestions = [];
@@ -79,7 +72,7 @@ function parseMarkdownToJSON(mdText) {
     sectionParts.forEach(part => {
       if (!part.trim()) return;
       const lines = part.split(/\r?\n/);
-      const header = lines.trim();
+      const header = lines[0].trim();
       sections[header] = lines.slice(1).join('\n').trim();
     });
 
@@ -93,7 +86,7 @@ function parseMarkdownToJSON(mdText) {
     (sections['Correct Answer Mapping'] || '').split(/\r?\n/).forEach(line => {
       const match = line.trim().match(/^[\*\-]\s+\*\*(.*?)\*\*\s*->\s*(.*)/);
       if (match) {
-        answersMap[match.trim().replace(/:$/, '')] = match.trim();
+        answersMap[match[1].trim().replace(/:$/, '')] = match[2].trim();
       }
     });
 
@@ -104,8 +97,8 @@ function parseMarkdownToJSON(mdText) {
     (sections['Drop Targets'] || '').split(/\r?\n/).forEach(line => {
       const match = line.trim().match(/^[\*\-]\s+\*\*(.*?)\*\*(.*)/);
       if (match) {
-        const label = match.trim().replace(/:$/, '');
-        const prompt = match.trim().replace(/^:\s*/, '');
+        const label = match[1].trim().replace(/:$/, '');
+        const prompt = match[2].trim().replace(/^:\s*/, '');
         if (label.toLowerCase().startsWith('step')) type = 'ordering';
         targets.push({ id: `t${tIdx++}`, label, prompt, answer: answersMap[label] || '' });
       }
@@ -759,4 +752,3 @@ function setupEventListeners() {
     }
   });
 }
-```
