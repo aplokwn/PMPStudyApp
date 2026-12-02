@@ -2394,3 +2394,2027 @@ Match each Agile Pain Point / Issue to its corresponding troubleshooting solutio
 Per the *Agile Practice Guide* (p. 58, "Agile Pain Points and Troubleshooting"), aligning on mission and vision in a **Team Charter** resolves an unclear team purpose; defining team norms alongside the **Definition of Ready (DoR) and Definition of Done (DoD)** clarifies working agreements; involving real end-users early and in **Sprint Reviews** prevents poor user experience; and regular **Three Amigos** sessions clarify user story requirements.
 
 ---
+
+## Question 61
+
+### Scenario / Question Prompt
+
+Match each Measurement Tool / Concept to its corresponding description.
+
+### Draggable Options
+
+* Key Performance Indicators (KPIs)
+* Leading Indicators
+* Lagging Indicators
+* Objectives and Key Results (OKRs)
+
+
+
+### Drop Targets
+
+* **Target 1:** Measurable values used to assess the success of project activities and overall performance
+* **Target 2:** A high-level written goal for the project with clear measures to get there
+* **Target 3:** Proactive metrics used to predict future performance and identify potential issues
+* **Target 4:** Metrics that reflect past performance and outcomes, providing insights into what has already occurred
+
+
+
+### Correct Answer Mapping
+
+* **Target 1** -> Key Performance Indicators (KPIs)
+* **Target 2** -> Objectives and Key Results (OKRs)
+* **Target 3** -> Leading Indicators
+* **Target 4** -> Lagging Indicators
+
+
+
+### Explanation
+
+Per the *PMBOK Guide 7th Edition* (p. 94, "Key Performance Indicators"), **KPIs** quantify critical factors tied to project success; **OKRs** pair aspirational strategic objectives with measurable key results; **Leading Indicators** forecast trends and warn of future deviations early; and **Lagging Indicators** measure historical results after events have taken place.
+
+---
+
+## Question 62
+
+### Scenario / Question Prompt
+
+Match each Measurement Pitfall to its corresponding description.
+
+### Draggable Options
+
+* Demoralization
+* Confirmation Bias
+* Hawthorne Effect
+* Vanity Metrics
+
+
+
+### Drop Targets
+
+* **Target 1:** If what we measure isn't achievable
+* **Target 2:** Using metrics to validate our own opinions
+* **Target 3:** What we measure influences behavior
+* **Target 4:** Measuring things that aren't actionable
+
+
+
+### Correct Answer Mapping
+
+* **Target 1** -> Demoralization
+* **Target 2** -> Confirmation Bias
+* **Target 3** -> Hawthorne Effect
+* **Target 4** -> Vanity Metrics
+
+
+
+### Explanation
+
+Per the *PMBOK Guide 7th Edition* (pp. 111–112, "Measurement Pitfalls"), **Demoralization** occurs when unrealistic targets erode team morale; **Confirmation Bias** selectively interprets data to support pre-existing beliefs; the **Hawthorne Effect** describes how the act of measuring alters team behavior; and **Vanity Metrics** look impressive on paper without providing actionable decision-making insight.
+
+---
+
+## Question 63
+
+### Scenario / Question Prompt
+
+Match each Measurement Pitfall to its corresponding description.
+
+### Draggable Options
+
+* Misusing the Metrics
+* Confirmation Bias
+* Correlation vs Causation
+* Vanity Metrics
+
+
+
+### Drop Targets
+
+* **Target 1:** Using metrics to align with our own opinions
+* **Target 2:** If two things happen at the same time, it doesn't always mean one caused the other
+* **Target 3:** Measuring things that aren't actionable
+* **Target 4:** Using metrics as a beating stick, instead of helping remove blockers
+
+
+
+### Correct Answer Mapping
+
+* **Target 1** -> Confirmation Bias
+* **Target 2** -> Correlation vs Causation
+* **Target 3** -> Vanity Metrics
+* **Target 4** -> Misusing the Metrics
+
+
+
+### Explanation
+
+Per the *PMBOK Guide 7th Edition* (pp. 111–112, "Measurement Pitfalls"), **Confirmation Bias**cherry-picks metrics to fit existing views; **Correlation vs Causation** mistakes coincidental statistical patterns for direct cause-and-effect; **Vanity Metrics** track non-actionable figures; and **Misusing the Metrics** weaponizes performance data punitively rather than using it to improve flow and remove impediments.
+
+---
+
+## Question 64
+
+### Scenario / Question Prompt
+
+Place the six steps of the Benchmarking Process in chronological order from First to Sixth.
+
+### Draggable Options
+
+* Select the organizations you wish to compare to
+* Document your current process
+* Plan and implement changes
+* Select the process you want to improve
+* Review the results and repeat
+* Collect and compare data from other organizations
+
+
+
+### Drop Targets
+
+* **Step 1 (First):**
+* **Step 2 (Second):**
+* **Step 3 (Third):**
+* **Step 4 (Fourth):**
+* **Step 5 (Fifth):**
+* **Step 6 (Sixth):**
+
+
+
+### Correct Answer Mapping
+
+* **Step 1 (First)** -> Select the process you want to improve
+* **Step 2 (Second)** -> Document your current process
+* **Step 3 (Third)** -> Select the organizations you wish to compare to
+* **Step 4 (Fourth)** -> Collect and compare data from other organizations
+* **Step 5 (Fifth)** -> Plan and implement changes
+* **Step 6 (Sixth)** -> Review the results and repeat
+
+
+
+### Explanation
+
+Per *Process Groups: A Practice Guide* (p. 249, "Benchmarking"), benchmarking begins internally by **selecting the target process** and **documenting its baseline performance**, then identifies **comparable organizations**, **collects and compares external performance data**, **implements improvements**, and **reviews outcomes** in a continuous improvement loop.
+
+---
+
+## Question 65
+
+### Scenario / Question Prompt
+
+Match each Data Analysis Method to its corresponding description.
+
+### Draggable Options
+
+* Sensitivity Analysis
+* Make or Buy Analysis
+* Stakeholder Analysis
+* Reserve Analysis
+
+
+
+### Drop Targets
+
+* **Target 1:** Analysing how much contingency and management reserves are remaining
+* **Target 2:** Evaluates how changes in key variables impact project outcomes
+* **Target 3:** Analysis on whether work should be completed internally or purchased from an external supplier
+* **Target 4:** Prioritizing our stakeholders by their influence and impact
+
+
+
+### Correct Answer Mapping
+
+* **Target 1** -> Reserve Analysis
+* **Target 2** -> Sensitivity Analysis
+* **Target 3** -> Make or Buy Analysis
+* **Target 4** -> Stakeholder Analysis
+
+
+
+### Explanation
+
+Per the *PMBOK Guide 7th Edition* (pp. 174–176, "Data Gathering and Analysis"), **Reserve Analysis** monitors remaining contingency and management buffers against ongoing risk exposure; **Sensitivity Analysis** (often shown via tornado diagrams) isolates which individual variables most affect project outcomes; **Make or Buy Analysis** evaluates internal execution versus procurement; and **Stakeholder Analysis** assesses stakeholder power, interest, and influence.
+
+---
+
+## Question 66
+
+### Scenario / Question Prompt
+
+Match each Data Analysis Method to its corresponding description.
+
+### Draggable Options
+
+* SWOT Analysis
+* Root Cause Analysis
+* Regression Analysis
+* Qualitative Analysis
+
+
+
+### Drop Targets
+
+* **Target 1:** Using statistics to find trending data
+* **Target 2:** Analysing strengths, weaknesses, opportunities and threats
+* **Target 3:** Analysing a risk probability and impact
+* **Target 4:** Five Whys, Ishikawa Diagram, Pareto Diagram
+
+
+
+### Correct Answer Mapping
+
+* **Target 1** -> Regression Analysis
+* **Target 2** -> SWOT Analysis
+* **Target 3** -> Qualitative Analysis
+* **Target 4** -> Root Cause Analysis
+
+
+
+### Explanation
+
+Per the *PMBOK Guide 7th Edition* (pp. 174–176, "Data Gathering and Analysis"), **Regression Analysis** examines statistical relationships across variables to forecast trends; **SWOT Analysis** evaluates internal Strengths/Weaknesses and external Opportunities/Threats; **Qualitative Analysis** prioritizes risks by assessing probability and impact; and **Root Cause Analysis** uses tools like the Five Whys, Ishikawa, and Pareto diagrams to uncover underlying defect origins.
+
+---
+
+## Question 67
+
+### Scenario / Question Prompt
+
+Match each Risk Management Tool / Technique to its corresponding description.
+
+### Draggable Options
+
+* Qualitative Risk Assessment
+* Quantitative Risk Assessment
+* Risk Breakdown Structure
+* Risk Adjusted Backlog
+
+
+
+### Drop Targets
+
+* **Target 1:** Evaluating risks based on their potential impact, using subjective judgment and expert opinions
+* **Target 2:** Analyzing the potential impact of risks on project objectives using statistical and mathematical methods
+* **Target 3:** A list of risk categories, broken down from high level to lower level
+* **Target 4:** Adjusting the backlog to balance the highest cost risks with the highest value features
+
+
+
+### Correct Answer Mapping
+
+* **Target 1** -> Qualitative Risk Assessment
+* **Target 2** -> Quantitative Risk Assessment
+* **Target 3** -> Risk Breakdown Structure
+* **Target 4** -> Risk Adjusted Backlog
+
+
+
+### Explanation
+
+Per *Process Groups: A Practice Guide* (p. 231, "Risk Management Plan"), **Qualitative Risk Assessment** ranks risks subjectively by probability and impact; **Quantitative Risk Assessment** applies numerical modeling (such as Monte Carlo simulation) to quantify overall project exposure; a **Risk Breakdown Structure (RBS)** hierarchically organizes sources of risk; and a **Risk Adjusted Backlog** integrates risk-mitigation work into an agile backlog alongside value-driven stories.
+
+---
+
+## Question 68
+
+### Scenario / Question Prompt
+
+Match each Risk Management Tool / Artifact element to its corresponding description.
+
+### Draggable Options
+
+* Risk Owners
+* Risk Definitions
+* Risk Register
+* Risk Responses
+
+
+
+### Drop Targets
+
+* **Target 1:** The controls, mitigations or other responses
+* **Target 2:** A list of risks, including title, impact, status, owners and responses
+* **Target 3:** Clear real-world measures of the risk Impacts and Likelihoods
+* **Target 4:** The person accountable for the risk and its outcome
+
+
+
+### Correct Answer Mapping
+
+* **Target 1** -> Risk Responses
+* **Target 2** -> Risk Register
+* **Target 3** -> Risk Definitions
+* **Target 4** -> Risk Owners
+
+
+
+### Explanation
+
+Per the *PMBOK Guide 7th Edition* (p. 185, "Logs and Registers"), **Risk Responses** specify planned actions to address threats or opportunities; the **Risk Register** serves as the central log capturing identified risks, status, owners, and action plans; **Risk Definitions** (defined in the Risk Management Plan) standardize probability and impact rating scales; and **Risk Owners** are individuals assigned accountability for monitoring triggers and executing responses.
+
+---
+
+## Question 69
+
+### Scenario / Question Prompt
+
+Match each Stakeholder Management Tool / Artifact to its corresponding description.
+
+### Draggable Options
+
+* Stakeholder Matrix
+* Salience Chart
+* Stakeholder Register
+* Stakeholder Engagement Matrix
+
+
+
+### Drop Targets
+
+* **Target 1:** Document that lists all project stakeholders, detailing their interests, influence, and impact on the project
+* **Target 2:** Classifies stakeholders by their current and desired level of support for the project
+* **Target 3:** Assesses stakeholders by their Power, Urgency and Legitimacy
+* **Target 4:** Prioritizes stakeholders according to their impact on and influence over your project
+
+
+
+### Correct Answer Mapping
+
+* **Target 1** -> Stakeholder Register
+* **Target 2** -> Stakeholder Engagement Matrix
+* **Target 3** -> Salience Chart
+* **Target 4** -> Stakeholder Matrix
+
+
+
+### Explanation
+
+Per the *PMBOK Guide 7th Edition* (p. 250, "Stakeholders - Glossary"), the **Stakeholder Register** records stakeholder identification, assessment, and classification details; the **Stakeholder Engagement Matrix** compares current versus desired engagement levels (Unaware, Resistant, Neutral, Supportive, Leading); a **Salience Chart** maps stakeholders across Power, Urgency, and Legitimacy; and a **Stakeholder Matrix** (Power/Interest or Influence/Impact grid) prioritizes engagement effort.
+
+---
+
+## Question 70
+
+### Scenario / Question Prompt
+
+Match each Prioritization Tool / Technique to its corresponding scenario description.
+
+### Draggable Options
+
+* Prioritization Matrix
+* Multi-Voting
+* WSJF
+* Kano Analysis
+
+
+
+### Drop Targets
+
+* **Target 1:** Oliver is using SAFe, prioritizing features using a method similar to the Cost of Delay
+* **Target 2:** Ruby prioritizes features by must-have, satisfiers, and delighters.
+* **Target 3:** Michael asks stakeholders to cast votes to rank or narrow down a list of features
+* **Target 4:** Leah prioritizes items with the highest value and the lowest effort
+
+
+
+### Correct Answer Mapping
+
+* **Target 1** -> WSJF
+* **Target 2** -> Kano Analysis
+* **Target 3** -> Multi-Voting
+* **Target 4** -> Prioritization Matrix
+
+
+
+### Explanation
+
+In agile and product prioritization, **WSJF (Weighted Shortest Job First)** divides Cost of Delay by job duration to sequence SAFe backlogs; **Kano Analysis** classifies features by customer satisfaction impact (threshold/must-haves, performance/satisfiers, and excitement/delighters); **Multi-Voting** (such as dot voting) democratically narrows options; and a **Prioritization Matrix** plots value against effort to target quick wins first.
+
+---
+
+## Question 71
+
+### Scenario / Question Prompt
+
+Match each Prioritization Method to its corresponding description.
+
+### Draggable Options
+
+* MoSCoW
+* Multi-Criteria Decision Analysis
+* Cost of Delay
+* Prioritization Matrix
+
+
+
+### Drop Targets
+
+* **Target 1:** Evaluating and ranking options based on different criteria that you choose
+* **Target 2:** A grid where features are prioritized by effort and value
+* **Target 3:** Prioritizes using the dollar benefit value of the item versus the time it will take to deliver
+* **Target 4:** Prioritizing by Must have, Should have, Could have, Won't have
+
+
+
+### Correct Answer Mapping
+
+* **Target 1** -> Multi-Criteria Decision Analysis
+* **Target 2** -> Prioritization Matrix
+* **Target 3** -> Cost of Delay
+* **Target 4** -> MoSCoW
+
+
+
+### Explanation
+
+**Multi-Criteria Decision Analysis (MCDA)** scores candidates systematically across weighted evaluation criteria; a **Prioritization Matrix** evaluates items on a 2x2 value-versus-effort grid; **Cost of Delay** quantifies the economic impact of postponing delivery over time; and **MoSCoW** categorizes requirements into *Must have*, *Should have*, *Could have*, and *Won't have*.
+
+---
+
+## Question 72
+
+### Scenario / Question Prompt
+
+Match each Estimating Method to its corresponding description.
+
+### Draggable Options
+
+* PERT or Beta
+* Analogous
+* Wideband Delphi
+* Relative
+
+
+
+### Drop Targets
+
+* **Target 1:** A weighted average of 3 estimates: (Optimistic, 4 x Most Likely and Pessimistic) / 6
+* **Target 2:** Using something similar to estimate, like a similar project
+* **Target 3:** The team estimate on its effort, high and low estimates discuss then re-estimate until a consensus is reached
+* **Target 4:** Involves estimating the size or effort of tasks by comparing them to the smallest one
+
+
+
+### Correct Answer Mapping
+
+* **Target 1** -> PERT or Beta
+* **Target 2** -> Analogous
+* **Target 3** -> Wideband Delphi
+* **Target 4** -> Relative
+
+
+
+### Explanation
+
+Per the *PMBOK Guide 7th Edition* (p. 178, "Estimating"), **PERT (Beta distribution)** weights the Most Likely estimate four times heavier using $(O + 4M + P)/6$; **Analogous** estimating benchmarks against historical projects; **Wideband Delphi** (such as Planning Poker) uses anonymous rounds and outlier discussion to achieve team consensus; and **Relative** estimating sizes work items in comparison to a baseline reference item.
+
+---
+
+## Question 73
+
+### Scenario / Question Prompt
+
+Match each Project Artifact / Visual Tool to its corresponding scenario description.
+
+### Draggable Options
+
+* Histogram
+* Schedule Network Diagram
+* Gantt Chart
+* Affinity Diagram
+* Cause and Effect Diagram
+
+
+
+### Drop Targets
+
+* **Target 1:** Hannah needs a count of defects shown on a bar chart so she can see the most occurring ones
+* **Target 2:** Matthew has a complex defect and needs to find the root cause
+* **Target 3:** James needs to see project activities visually, as bars on a calendar
+* **Target 4:** Dylan has brainstormed dozens of ideas and needs to group them into similar categories
+* **Target 5:** Mia is sequencing the project activities and finding their dependencies
+
+
+
+### Correct Answer Mapping
+
+* **Target 1** -> Histogram
+* **Target 2** -> Cause and Effect Diagram
+* **Target 3** -> Gantt Chart
+* **Target 4** -> Affinity Diagram
+* **Target 5** -> Schedule Network Diagram
+
+
+
+### Explanation
+
+Per the *PMBOK Guide 7th Edition* (p. 188, "Visual Data and Information"), a **Histogram** displays frequency distributions via bar charts; a **Cause and Effect (Ishikawa) Diagram** traces defects back to root causes; a **Gantt Chart** plots activity bars across a timeline; an **Affinity Diagram** clusters large volumes of brainstormed ideas into thematic groups; and a **Schedule Network Diagram** maps logical sequence dependencies between activities.
+
+---
+
+## Question 74
+
+### Scenario / Question Prompt
+
+Match each Scope Tool / Artifact to its corresponding description.
+
+### Draggable Options
+
+* Work Breakdown Structure
+* Work Breakdown Structure Dictionary
+* Scope Statement
+* Work Package
+* User Story Mapping
+
+
+
+### Drop Targets
+
+* **Target 1:** A matrix containing any additional attributes for each work package (e.g. Resources, Cost, Duration)
+* **Target 2:** A piece of work or functionality small enough to be assigned to a person or team
+* **Target 3:** A description of the project and the product scope and major deliverables
+* **Target 4:** A visual example of the work decomposition into work packages
+* **Target 5:** Breaks down Features into User Stories as they relate to the customer journey
+
+
+
+### Correct Answer Mapping
+
+* **Target 1** -> Work Breakdown Structure Dictionary
+* **Target 2** -> Work Package
+* **Target 3** -> Scope Statement
+* **Target 4** -> Work Breakdown Structure
+* **Target 5** -> User Story Mapping
+
+
+
+### Explanation
+
+Per *Process Groups: A Practice Guide* (p. 236, "Scope Baseline"), the **WBS Dictionary** documents detailed attributes for every WBS component; a **Work Package** is the lowest-level deliverable unit in the WBS; the **Scope Statement** defines project boundaries and deliverables; the **Work Breakdown Structure (WBS)** hierarchically decomposes total project scope; and **User Story Mapping** organizes agile features and stories along a visual user workflow.
+
+---
+
+## Question 75
+
+### Scenario / Question Prompt
+
+Match each Project Manager Talent Triangle Competency to its corresponding description.
+
+### Draggable Options
+
+* Power Skills
+* Business Acumen
+* Ways of Working
+
+
+
+### Drop Targets
+
+* **Target 1:** Understanding value priorities, making good business decisions and continuous improvement
+* **Target 2:** The Agile, Predictive and Hybrid project processes, ceremonies and tools
+* **Target 3:** Collaborative leadership, conflict management, team building, effective communication
+
+
+
+### Correct Answer Mapping
+
+* **Target 1** -> Business Acumen
+* **Target 2** -> Ways of Working
+* **Target 3** -> Power Skills
+
+
+
+### Explanation
+
+Per *Process Groups: A Practice Guide* (p. 58, "Project Manager Competencies") and the PMI Talent Triangle, **Business Acumen** covers strategic alignment, organizational context, and value delivery; **Ways of Working** encompasses mastering predictive, agile, and hybrid methodologies and tools; and **Power Skills** focus on interpersonal leadership, communication, and collaborative team dynamics.
+
+---
+
+## Question 76
+
+### Scenario / Question Prompt
+
+Match each Schedule Management Term / Tool to its corresponding description.
+
+### Draggable Options
+
+* Milestones
+* Critical Path
+* Free Float
+* Total Float
+* Project Calendar
+
+
+
+### Drop Targets
+
+* **Target 1:** The amount of time an activity can be delayed and still keep the project on schedule
+* **Target 2:** The date when major items will occur or be delivered
+* **Target 3:** A sequence of activities which make up the shortest possible project duration to completion
+* **Target 4:** The amount of time an activity can be delayed without affecting its successor activity
+* **Target 5:** The project days that are available for scheduled activities (excluding holidays or other days off)
+
+
+
+### Correct Answer Mapping
+
+* **Target 1** -> Total Float
+* **Target 2** -> Milestones
+* **Target 3** -> Critical Path
+* **Target 4** -> Free Float
+* **Target 5** -> Project Calendar
+
+
+
+### Explanation
+
+Per *Process Groups: A Practice Guide* (p. 262, "Critical Path Method"), **Total Float** is the delay an activity can absorb without delaying the overall project finish date; **Milestones** mark significant zero-duration events; the **Critical Path** is the longest sequence of dependent activities dictating the shortest possible project duration; **Free Float** is the delay tolerated without delaying the early start of an immediate successor; and the **Project Calendar** defines active working days and shifts.
+
+---
+
+## Question 77
+
+### Scenario / Question Prompt
+
+Place the six steps of Scope Planning in chronological order from First to Sixth.
+
+### Draggable Options
+
+* Create Scope Statement
+* Create Scope Management Plan
+* Create Work Breakdown Structure
+* Create a List of Work Packages
+* Create Work Breakdown Structure Dictionary
+* Collect Requirements
+
+
+
+### Drop Targets
+
+* **Step 1 (First):**
+* **Step 2 (Second):**
+* **Step 3 (Third):**
+* **Step 4 (Fourth):**
+* **Step 5 (Fifth):**
+* **Step 6 (Sixth):**
+
+
+
+### Correct Answer Mapping
+
+* **Step 1 (First)** -> Create Scope Management Plan
+* **Step 2 (Second)** -> Collect Requirements
+* **Step 3 (Third)** -> Create Scope Statement
+* **Step 4 (Fourth)** -> Create Work Breakdown Structure
+* **Step 5 (Fifth)** -> Create a List of Work Packages
+* **Step 6 (Sixth)** -> Create Work Breakdown Structure Dictionary
+
+
+
+### Explanation
+
+Per *Process Groups: A Practice Guide* (p. 22, "Process Groups and Management Phases"), scope planning starts by defining how scope will be managed (**Scope Management Plan**), then **collecting stakeholder requirements**, drafting the **Scope Statement**, decomposing deliverables into a **Work Breakdown Structure (WBS)** down to **Work Packages**, and documenting detailed package specifications in the **WBS Dictionary**.
+
+---
+
+## Question 78
+
+### Scenario / Question Prompt
+
+Place the five steps of Schedule Planning in chronological order from First to Fifth.
+
+### Draggable Options
+
+* Create List of Activities and Milestones
+* Sequence the Activities
+* Create Schedule Management Plan
+* Create the Approved Schedule
+* Estimate the Activity Durations
+
+
+
+### Drop Targets
+
+* **Step 1 (First):**
+* **Step 2 (Second):**
+* **Step 3 (Third):**
+* **Step 4 (Fourth):**
+* **Step 5 (Fifth):**
+
+
+
+### Correct Answer Mapping
+
+* **Step 1 (First)** -> Create Schedule Management Plan
+* **Step 2 (Second)** -> Create List of Activities and Milestones
+* **Step 3 (Third)** -> Sequence the Activities
+* **Step 4 (Fourth)** -> Estimate the Activity Durations
+* **Step 5 (Fifth)** -> Create the Approved Schedule
+
+
+
+### Explanation
+
+Per the *PMBOK Guide 7th Edition* (p. 58, "Schedules"), schedule development follows a structured sequence: establish governance in the **Schedule Management Plan**, decompose work packages into a **List of Activities and Milestones**, determine logical dependencies (**Sequence the Activities**), **Estimate Activity Durations**, and integrate dates, resources, and constraints into the **Approved Schedule** (Schedule Baseline).
+
+---
+
+## Question 79
+
+### Scenario / Question Prompt
+
+Place the five Project Integration artifacts/tools in chronological order across the project lifecycle from First to Fifth.
+
+### Draggable Options
+
+* Project Charter
+* Project Management Plan
+* Business Case
+* Final Report
+* PMIS
+
+
+
+### Drop Targets
+
+* **Step 1 (First):**
+* **Step 2 (Second):**
+* **Step 3 (Third):**
+* **Step 4 (Fourth):**
+* **Step 5 (Fifth):**
+
+
+
+### Correct Answer Mapping
+
+* **Step 1 (First)** -> Business Case
+* **Step 2 (Second)** -> Project Charter
+* **Step 3 (Third)** -> Project Management Plan
+* **Step 4 (Fourth)** -> PMIS
+* **Step 5 (Fifth)** -> Final Report
+
+
+
+### Explanation
+
+Per *Process Groups: A Practice Guide* (pp. 211, 288), a project moves from pre-project justification (**Business Case**) to formal initiation (**Project Charter**), comprehensive planning (**Project Management Plan**), execution and tracking via a **Project Management Information System (PMIS)**, and formal closure documented in the **Final Report**.
+
+---
+
+## Question 80
+
+### Scenario / Question Prompt
+
+Match each Earned Value Variance Analysis metric result to its corresponding project health status.
+
+### Draggable Options
+
+* Project is ahead of schedule
+* Project is under budget
+* Project is behind schedule
+* Project is over budget
+
+
+
+### Drop Targets
+
+* **Target 1:** CV is -50
+* **Target 2:** SV is 100
+* **Target 3:** CPI is 1.2
+* **Target 4:** SPI is 0.8
+
+
+
+### Correct Answer Mapping
+
+* **Target 1** -> Project is over budget
+* **Target 2** -> Project is ahead of schedule
+* **Target 3** -> Project is under budget
+* **Target 4** -> Project is behind schedule
+
+
+
+### Explanation
+
+In Earned Value Management, positive variances ($> 0$) and indices $> 1.0$ indicate favorable performance, while negative variances ($< 0$) and indices $< 1.0$ indicate unfavorable performance: **CV = -50** means costs exceed earned value (**over budget**); **SV = +100** means more work was completed than planned (**ahead of schedule**); **CPI = 1.2** yields $1.20 of value per $1.00 spent (**under budget**); and **SPI = 0.8** means work is progressing at 80% of the planned rate (**behind schedule**).
+
+---
+## Question 81
+
+### Scenario / Question Prompt
+
+Match each Complexity and Ambiguity Navigation Method to its corresponding description.
+
+### Draggable Options
+
+* Prototypes
+* Experiments
+* Progressive Elaboration
+* Simulation
+
+
+
+### Drop Targets
+
+* **Target 1:** An iterative process of adding greater levels of detail as they become available.
+* **Target 2:** A small, low-cost version of the real thing to see if the real thing might work.
+* **Target 3:** Tests of items similar to the real thing in a controlled environment, to identify cause and effect.
+* **Target 4:** Similar scenarios or data used to find insights without doing the real thing.
+
+
+
+### Correct Answer Mapping
+
+* **Target 1** -> Progressive Elaboration
+* **Target 2** -> Prototypes
+* **Target 3** -> Experiments
+* **Target 4** -> Simulation
+
+
+
+### Explanation
+
+Per the *PMBOK Guide 7th Edition* (p. 120, "Complexity and Ambiguity"), **Progressive Elaboration** iteratively refines project plans as more reliable information emerges; **Prototypes** build small-scale models to gather early feedback; **Experiments** test controlled hypotheses to establish cause and effect; and **Simulation** models real-world behaviors mathematically or virtually without incurring real-world execution risk.
+
+---
+
+## Question 82
+
+### Scenario / Question Prompt
+
+Match each Tailoring Approach / Action to the corresponding Project Situation it resolves.
+
+### Draggable Options
+
+* Stakeholders not engaged
+* High rates of scrap
+* Team members unsure of how to undertake work
+* Long Delays for Approvals
+
+
+
+### Drop Targets
+
+* **Target 1:** Use Value Stream Mapping and Kanban Boards to visualize the work, identify and track issues.
+* **Target 2:** Streamline approval decisions through fewer people, up to certain value thresholds
+* **Target 3:** Use feedback loops, check whether sufficient information is being shared
+* **Target 4:** Add more guidance, training and verification steps.
+
+
+
+### Correct Answer Mapping
+
+* **Target 1** -> High rates of scrap
+* **Target 2** -> Long Delays for Approvals
+* **Target 3** -> Stakeholders not engaged
+* **Target 4** -> Team members unsure of how to undertake work
+
+
+
+### Explanation
+
+Per the *PMBOK Guide 7th Edition* (p. 151, "Tailoring Suggestion"), **Value Stream Mapping and Kanban Boards** expose bottlenecks and waste causing high scrap rates; delegating **streamlined approval thresholds** eliminates governance bottlenecks; regular **feedback loops** re-engage disconnected stakeholders; and adding **training, guidance, and verification** supports teams uncertain about execution steps.
+
+---
+
+## Question 83
+
+### Scenario / Question Prompt
+
+Match each stage of Tuckman's Ladder to its corresponding team behavior description.
+
+### Draggable Options
+
+* Forming
+* Storming
+* Norming
+* Performing
+* Adjourning
+
+
+
+### Drop Targets
+
+* **Target 1:** Team members are disagreeing over roles and responsibilities creating collaboration challenges
+* **Target 2:** The team complete their tasks, reflect on their achievements and transition out of their roles
+* **Target 3:** Team members are getting acquainted, establishing ground rules and forming initial impressions
+* **Target 4:** Team members are building relationships, resolving conflicts and working together as a team
+* **Target 5:** The team is operating efficiently, leveraging strong collaboration to achieve high levels of productivity
+
+
+
+### Correct Answer Mapping
+
+* **Target 1** -> Storming
+* **Target 2** -> Adjourning
+* **Target 3** -> Forming
+* **Target 4** -> Norming
+* **Target 5** -> Performing
+
+
+
+### Explanation
+
+Per the *PMBOK Guide 7th Edition* (p. 166, "Tuckman Ladder"), **Forming** involves polite orientation and initial ground rules; **Storming** brings friction over roles and working styles; **Norming** establishes trust, conflict resolution, and cohesion; **Performing** maximizes collaborative throughput; and **Adjourning** concludes project deliverables and transitions members off the team.
+
+---
+
+## Question 84
+
+### Scenario / Question Prompt
+
+Match each Project Strategy / Management Artifact to its corresponding scenario description.
+
+### Draggable Options
+
+* Project Charter
+* Project Management Plan
+* Business Case
+* Stakeholder Engagement Plan
+
+
+
+### Drop Targets
+
+* **Target 1:** Ken would like to transition the company to a new CRM and needs to evaluate the benefit, costs and risks to secure approval
+* **Target 2:** Mary has received approval to develop a new software and needs to outline the project scope, stakeholders and roles to formally authorize the project
+* **Target 3:** Tim needs to develop a document defining how his project will be executed, monitored, controlled and closed
+* **Target 4:** Rob is developing strategies for engaging people, managing expectations, and ensuring effective communication throughout the project
+
+
+
+### Correct Answer Mapping
+
+* **Target 1** -> Business Case
+* **Target 2** -> Project Charter
+* **Target 3** -> Project Management Plan
+* **Target 4** -> Stakeholder Engagement Plan
+
+
+
+### Explanation
+
+Per the *PMBOK Guide 7th Edition* (p. 184, "Strategy Artifacts"), a **Business Case** evaluates financial feasibility and benefits to justify initiating a project; a **Project Charter** formally authorizes the project and empowers the PM; the **Project Management Plan** integrates all baselines and execution/control processes; and the **Stakeholder Engagement Plan** defines tailored approaches to foster stakeholder support and manage expectations.
+
+---
+
+## Question 85
+
+### Scenario / Question Prompt
+
+Categorize each project characteristic under either Predictive or Adaptive (Agile) development approaches.
+
+### Draggable Options
+
+* Fixed Scope and Requirements
+* Adaptive Planning
+* Incremental Delivery
+* Sequential Phases
+* Detailed Planning
+* Cross-Functional Teams
+
+
+
+### Drop Targets
+
+* **Predictive:**
+* **Adaptive (Agile):**
+
+
+
+### Correct Answer Mapping
+
+* **Predictive** -> Fixed Scope and Requirements, Sequential Phases, Detailed Planning
+* **Adaptive (Agile)** -> Adaptive Planning, Incremental Delivery, Cross-Functional Teams
+
+
+
+### Explanation
+
+**Predictive** approaches rely on upfront **Detailed Planning**, **Fixed Scope and Requirements**, and linear **Sequential Phases**. In contrast, **Adaptive (Agile)** approaches embrace continuous **Adaptive Planning**, frequent **Incremental Delivery**, and self-organizing **Cross-Functional Teams** to respond rapidly to change.
+
+---
+
+## Question 86
+
+### Scenario / Question Prompt
+
+Categorize each project artifact/tool under either Predictive or Adaptive (Agile) development approaches.
+
+### Draggable Options
+
+* Product Backlog
+* Sprint Backlog
+* Work Breakdown Structure (WBS)
+* Change Management Plan
+* Risk Management Plan
+* Burndown Chart
+
+
+
+### Drop Targets
+
+* **Predictive:**
+* **Adaptive (Agile):**
+
+
+
+### Correct Answer Mapping
+
+* **Predictive** -> Work Breakdown Structure (WBS), Change Management Plan, Risk Management Plan
+* **Adaptive (Agile)** -> Product Backlog, Sprint Backlog, Burndown Chart
+
+
+
+### Explanation
+
+**Predictive** projects manage scope, governance, and uncertainty through formal upfront artifacts including the **Work Breakdown Structure (WBS)**, **Change Management Plan**, and **Risk Management Plan**. **Adaptive (Agile)** projects manage emergent scope and sprint progress using dynamic artifacts like the **Product Backlog**, **Sprint Backlog**, and **Burndown Chart**.
+
+---
+
+## Question 87
+
+### Scenario / Question Prompt
+
+Match each project tool or planning practice to the development approach category in which it is used.
+
+### Draggable Options
+
+* Agile
+* Predictive
+* Hybrid
+* All Projects
+
+
+
+### Drop Targets
+
+* **Target 1:** Work Breakdown Structure (WBS)
+* **Target 2:** Project Charter
+* **Target 3:** User Stories
+* **Target 4:** Rolling Wave Planning
+
+
+
+### Correct Answer Mapping
+
+* **Target 1** -> Predictive
+* **Target 2** -> All Projects
+* **Target 3** -> Agile
+* **Target 4** -> Hybrid
+
+
+
+### Explanation
+
+A **Work Breakdown Structure (WBS)** decomposes fixed upfront scope in **Predictive** projects; a **Project Charter** (or agile team/project charter) is foundational across **All Projects** to authorize vision and authority; **User Stories** capture customer-centric backlog items in **Agile** projects; and **Rolling Wave Planning** bridges upfront structure with iterative elaboration in **Hybrid** environments.
+
+---
+
+## Question 88
+
+### Scenario / Question Prompt
+
+Match each Project Management Practice / Tool to the corresponding project situation it resolves.
+
+### Draggable Options
+
+* Continuous Feedback Loops
+* Information Radiator
+* Co-Located Teams
+* Schedule Crashing
+
+
+
+### Drop Targets
+
+* **Target 1:** The project team has been experiencing communication delays and misunderstandings
+* **Target 2:** The development team is facing issues with frequent rework and misaligned expectations
+* **Target 3:** The project team is struggling with visibility into project progress and status, leading to confusion and delays in addressing issues
+* **Target 4:** The project is falling behind schedule due to unforeseen delays, the team needs to find ways to accelerate the completion of critical tasks
+
+
+
+### Correct Answer Mapping
+
+* **Target 1** -> Co-Located Teams
+* **Target 2** -> Continuous Feedback Loops
+* **Target 3** -> Information Radiator
+* **Target 4** -> Schedule Crashing
+
+
+
+### Explanation
+
+**Co-Located Teams** enable osmotic communication to eliminate delays and misunderstandings; **Continuous Feedback Loops** validate increments early to prevent rework and expectation gaps; an **Information Radiator** broadcasts real-time status and blockers visibly to the entire team; and **Schedule Crashing** adds resources/funding to compress critical-path durations.
+
+---
+
+## Question 89
+
+### Scenario / Question Prompt
+
+Match each Project Management Tool / Technique to the corresponding project situation it addresses.
+
+### Draggable Options
+
+* Analogous Estimating
+* Product Roadmap
+* Retrospective
+* SWOT Analysis
+
+
+
+### Drop Targets
+
+* **Target 1:** The team is planning a new project and need to assess what they are good and bad at, to make informed decisions
+* **Target 2:** The project team is struggling with aligning their development efforts and ensuring that they deliver features in a strategic order
+* **Target 3:** After completing several sprints, the team is experiencing recurring issues and inefficiencies that are affecting their performance
+* **Target 4:** The project manager needs to quickly estimate the duration and cost of a new project but lacks detailed information
+
+
+
+### Correct Answer Mapping
+
+* **Target 1** -> SWOT Analysis
+* **Target 2** -> Product Roadmap
+* **Target 3** -> Retrospective
+* **Target 4** -> Analogous Estimating
+
+
+
+### Explanation
+
+A **SWOT Analysis** evaluates internal strengths/weaknesses alongside external opportunities/threats; a **Product Roadmap** aligns teams around the high-level strategic sequence of feature releases; a **Retrospective** uncovers root causes of recurring sprint friction to improve team processes; and **Analogous Estimating** leverages historical benchmarks when detailed scope data is unavailable.
+
+---
+
+## Question 90
+
+### Scenario / Question Prompt
+
+Categorize each scope characteristic or artifact under either Predictive or Adaptive development approaches.
+
+### Draggable Options
+
+* Scope is Fixed
+* Scope is Variable
+* Scope Management Plan
+* Product Backlog
+* Epics and User Stories
+* Deliverables and Work Packages
+
+
+
+### Drop Targets
+
+* **Predictive:**
+* **Adaptive:**
+
+
+
+### Correct Answer Mapping
+
+* **Predictive** -> Scope is Fixed, Scope Management Plan, Deliverables and Work Packages
+* **Adaptive** -> Scope is Variable, Product Backlog, Epics and User Stories
+
+
+
+### Explanation
+
+In **Predictive** delivery, **Scope is Fixed** upfront via a formal **Scope Management Plan** and decomposed into **Deliverables and Work Packages**. In **Adaptive** delivery, **Scope is Variable** to maximize value within fixed time/cost boxes, managed dynamically through a **Product Backlog** composed of **Epics and User Stories**.
+
+---
+
+## Question 91
+
+### Scenario / Question Prompt
+
+Categorize each project artifact or practice under either Predictive or Agile development approaches.
+
+### Draggable Options
+
+* System Documentation
+* Product / Sprint Reviews
+* Complete Requirements Document
+* Close Customer Contact
+* Schedule Network Diagram
+* Product Roadmap
+
+
+
+### Drop Targets
+
+* **Predictive:**
+* **Agile:**
+
+
+
+### Correct Answer Mapping
+
+* **Predictive** -> System Documentation, Complete Requirements Document, Schedule Network Diagram
+* **Agile** -> Product / Sprint Reviews, Close Customer Contact, Product Roadmap
+
+
+
+### Explanation
+
+**Predictive** lifecycles emphasize comprehensive upfront specifications (**Complete Requirements Document**), sequential dependency mapping (**Schedule Network Diagram**), and thorough **System Documentation**. **Agile** lifecycles emphasize **Close Customer Contact**, iterative demonstrations (**Product / Sprint Reviews**), and high-level directional release planning (**Product Roadmap**).
+
+---
+
+## Question 92
+
+### Scenario / Question Prompt
+
+Match each Process Groups ITTO (Input, Tool/Technique, or Output) to its corresponding Schedule Management Process. *(Note: Five draggable options are provided for four drop targets; "Sequence Activities" appears in the draggable pool as an unused distractor.)*
+
+### Draggable Options
+
+* Sequence Activities
+* Critical Path Method
+* Decomposition
+* Schedule Management Plan
+* Leads and Lags
+* Precedence Diagramming Method
+
+
+
+### Drop Targets
+
+* **Target 1:** Plan Schedule Management
+* **Target 2:** Sequence Activities (Target 2a)
+* **Target 3:** Develop Schedule
+* **Target 4:** Define Activities
+* **Target 5:** Sequence Activities (Target 5a)
+
+
+
+### Correct Answer Mapping
+
+* **Target 1 (Plan Schedule Management)** -> Schedule Management Plan
+* **Target 2 (Sequence Activities)** -> Leads and Lags
+* **Target 3 (Develop Schedule)** -> Critical Path Method
+* **Target 4 (Define Activities)** -> Decomposition
+* **Target 5 (Sequence Activities)** -> Precedence Diagramming Method
+
+
+
+### Explanation
+
+Per *Process Groups: A Practice Guide* (p. 89, "Plan Schedule Management"), **Plan Schedule Management** outputs the **Schedule Management Plan**; **Sequence Activities** uses **Leads and Lags** and the **Precedence Diagramming Method (PDM)** to model task dependencies; **Develop Schedule** applies the **Critical Path Method** to calculate schedule dates and float; and **Define Activities** uses **Decomposition** to break work packages into granular activities.
+
+---
+
+## Question 93
+
+### Scenario / Question Prompt
+
+Match each Procurement Tool / Document to its corresponding description.
+
+### Draggable Options
+
+* Independent Cost Estimates
+* Statement of Work
+* Bidder Conference
+
+
+
+### Drop Targets
+
+* **Target 1:** A benchmark for our quote prepared by an outside professional estimator
+* **Target 2:** Defines the Scope to be included in the contract and Terms of Reference
+* **Target 3:** Used to ensure that all prospective vendors have a common understanding of the procurement
+
+
+
+### Correct Answer Mapping
+
+* **Target 1** -> Independent Cost Estimates
+* **Target 2** -> Statement of Work
+* **Target 3** -> Bidder Conference
+
+
+
+### Explanation
+
+Per the *PMBOK Guide 7th Edition* (p. 74, "Working with Procurements"), **Independent Cost Estimates** ("should-cost" estimates) provide an objective benchmark to evaluate vendor bids; the Procurement **Statement of Work (SOW)** specifies contracted deliverables and quality requirements; and a **Bidder Conference** gives all prospective sellers equal, simultaneous answers to RFQ/RFP questions.
+
+---
+
+## Question 94
+
+### Scenario / Question Prompt
+
+Match each Procurement Tool / Technique to its corresponding description.
+
+### Draggable Options
+
+* Claims Administration
+* Source Selection Criteria
+* Advertising
+
+
+
+### Drop Targets
+
+* **Target 1:** Used to expand the list of potential sellers and give vendors an opportunity to bid
+* **Target 2:** Contested items in a project, when the buyer and seller cannot reach an agreement on changes
+* **Target 3:** Details on how we choose our vendor including capability, cost and delivery dates
+
+
+
+### Correct Answer Mapping
+
+* **Target 1** -> Advertising
+* **Target 2** -> Claims Administration
+* **Target 3** -> Source Selection Criteria
+
+
+
+### Explanation
+
+**Advertising** broadens outreach via public or industry channels to attract qualified sellers; **Claims Administration** documents, processes, and resolves contested contract changes or disputes; and **Source Selection Criteria** establish objective scoring factors (such as technical capability, price, and schedule) used to rate vendor proposals.
+
+---
+
+## Question 95
+
+### Scenario / Question Prompt
+
+Match each Project Management Process to its corresponding description.
+
+### Draggable Options
+
+* Estimate Activity Durations
+* Plan Stakeholder Engagement
+* Create WBS
+* Develop Project Charter
+
+
+
+### Drop Targets
+
+* **Target 1:** Subdividing project deliverables into smaller more manageable components
+* **Target 2:** Finding the number of work periods needed to complete individual activities with estimated resources
+* **Target 3:** Developing approaches to involve project stakeholders based on their needs and expectations on the project
+* **Target 4:** Developing the document that formally authorizes the project
+
+
+
+### Correct Answer Mapping
+
+* **Target 1** -> Create WBS
+* **Target 2** -> Estimate Activity Durations
+* **Target 3** -> Plan Stakeholder Engagement
+* **Target 4** -> Develop Project Charter
+
+
+
+### Explanation
+
+**Create WBS** hierarchically decomposes project scope into manageable work packages; **Estimate Activity Durations** calculates required work periods based on resource availability; **Plan Stakeholder Engagement** tailors strategies to involve stakeholders effectively; and **Develop Project Charter** produces the formal authorization document linking the project to strategic objectives.
+
+---
+
+## Question 96
+
+### Scenario / Question Prompt
+
+Match each Risk Parameter to its corresponding definition.
+
+### Draggable Options
+
+* Detectability
+* Urgency
+* Dormancy
+* Connectivity
+
+
+
+### Drop Targets
+
+* **Target 1:** The period of time between the risk occurring and when we might discover it
+* **Target 2:** How related the risk is to other project risks
+* **Target 3:** The period of time we need to respond to the risk in for it to be effective
+* **Target 4:** The ease with which the results of the risk can be recognized
+
+
+
+### Correct Answer Mapping
+
+* **Target 1** -> Dormancy
+* **Target 2** -> Connectivity
+* **Target 3** -> Urgency
+* **Target 4** -> Detectability
+
+
+
+### Explanation
+
+Per *Process Groups: A Practice Guide* (p. 247, "Assessment of other risk factors"), **Dormancy** measures the lag between a risk event occurring and its discovery; **Connectivity** assesses how strongly one risk links to or triggers other risks; **Urgency** defines the window required to implement an effective response; and **Detectability** measures how easily risk triggers or outcomes can be observed.
+
+---
+
+## Question 97
+
+### Scenario / Question Prompt
+
+Match each Agile Pain Point / Issue to its corresponding troubleshooting solution.
+
+### Draggable Options
+
+* Inaccurate Estimation
+* Unclear team progress
+* Too many defects
+* Technical Debt
+
+
+
+### Drop Targets
+
+* **Target 1:** Consider pair work, shoulder checks or code inspections, Test Driven Development and workshop the DoD.
+* **Target 2:** Reduce User Story size and estimate with the people doing the work.
+* **Target 3:** Build in a "Slack" card to refactor code and ensure developers are part of user story creation.
+* **Target 4:** Use a Kanban board to see the work and daily stand-ups to report blockers and micro-commit.
+
+
+
+### Correct Answer Mapping
+
+* **Target 1** -> Too many defects
+* **Target 2** -> Inaccurate Estimation
+* **Target 3** -> Technical Debt
+* **Target 4** -> Unclear team progress
+
+
+
+### Explanation
+
+Per the *Agile Practice Guide* (p. 58, "Agile Pain Points and Troubleshooting"), pairing, TDD, and strengthening the **Definition of Done** curb **too many defects**; slicing stories smaller and letting executors estimate resolves **inaccurate estimation**; dedicating refactoring capacity reduces **technical debt**; and **Kanban boards** paired with daily stand-ups clarify **team progress**.
+
+---
+
+## Question 98
+
+### Scenario / Question Prompt
+
+Match each Project Process Group to its corresponding project management activities.
+
+### Draggable Options
+
+* Executing
+* Monitoring & Controlling
+* Initiating
+* Planning
+* Closing
+
+
+
+### Drop Targets
+
+* **Target 1:** The team is actively working on completing deliverables, coordinating team activities, and managing resources objectives
+* **Target 2:** The manager is tracking progress against the project plan, measuring performance, and making adjustments
+* **Target 3:** The team is successfully defining project goals, securing stakeholder buy-in, and creating a project charter
+* **Target 4:** The team is working diligently to develop a detailed schedule, allocate resources, and define the project scope
+* **Target 5:** The project team has completed all deliverables, reviewed the project outcomes, and is now finalizing documentation
+
+
+
+### Correct Answer Mapping
+
+* **Target 1** -> Executing
+* **Target 2** -> Monitoring & Controlling
+* **Target 3** -> Initiating
+* **Target 4** -> Planning
+* **Target 5** -> Closing
+
+
+
+### Explanation
+
+Per the *PMBOK Guide 7th Edition* (p. 171, "Process Groups"), **Initiating** defines high-level goals and authorizes the charter; **Planning** builds detailed scope, schedule, and resource plans; **Executing** produces deliverables and coordinates team work; **Monitoring & Controlling** tracks variances and manages corrective changes; and **Closing** confirms final acceptance and archives project records.
+
+---
+
+## Question 99
+
+### Scenario / Question Prompt
+
+Match each Agile Pain Point / Issue to its corresponding troubleshooting solution.
+
+### Draggable Options
+
+* No improvement in team process
+* Siloed teams or people
+* Work not complete within Sprints
+* Team struggles with obstacles
+
+
+
+### Drop Targets
+
+* **Target 1:** Reduce User Story size, define the Definition of Done
+* **Target 2:** Ensure the servant leader / scrum master escalates, problem-solves or clears these obstacles.
+* **Target 3:** Hold retrospectives regularly with no more than three action items for next time
+* **Target 4:** Work with managers of external resources to dedicate them to the team
+
+
+
+### Correct Answer Mapping
+
+* **Target 1** -> Work not complete within Sprints
+* **Target 2** -> Team struggles with obstacles
+* **Target 3** -> No improvement in team process
+* **Target 4** -> Siloed teams or people
+
+
+
+### Explanation
+
+Per the *Agile Practice Guide* (p. 59, "Agile Pain Points and Troubleshooting"), splitting user stories smaller and clarifying the **Definition of Done** resolves **incomplete sprint work**; active **Scrum Master impediment removal** unblocks teams **struggling with obstacles**; focused **retrospectives** with at most three actionable items drive continuous **process improvement**; and dedicating cross-functional members breaks down **siloed teams**.
+
+---
+
+## Question 100
+
+### Scenario / Question Prompt
+
+Match each Project Log or Register to its corresponding project scenario.
+
+### Draggable Options
+
+* Change Log
+* Assumption Log
+* Issue Log
+* Risk Register
+
+
+
+### Drop Targets
+
+* **Target 1:** Billy wants to add a feature to project delivery and the Scope is already baselined.
+* **Target 2:** One of the resources has been delayed, which is now impacting the project schedule
+* **Target 3:** The receiving organization tells you of a regulatory change impacting scope, that could happen in the future
+* **Target 4:** The team have estimated the activity durations, but noted they are only accurate with their current expertise
+
+
+
+### Correct Answer Mapping
+
+* **Target 1** -> Change Log
+* **Target 2** -> Issue Log
+* **Target 3** -> Risk Register
+* **Target 4** -> Assumption Log
+
+
+
+### Explanation
+
+Per the *PMBOK Guide 7th Edition* (p. 185, "Logs and Registers"), the **Change Log** records requested modifications to baselined scope/plans; the **Issue Log** tracks active problems currently impacting the project (such as an already-delayed resource); the **Risk Register** captures uncertain future events (potential regulatory changes); and the **Assumption Log** documents planning factors presumed true without proof (current team expertise levels).
+
+---
+
+## Question 101
+
+### Scenario / Question Prompt
+
+Match each Stakeholder or Team Outcome Indicator to its corresponding description or diagnostic action.
+
+### Draggable Options
+
+* Stakeholders disagree with project objectives
+* Dissatisfied Stakeholders
+* High-performing team
+* Leadership from all members
+
+
+
+### Drop Targets
+
+* **Target 1:** Significant number of changes to the project requirements and scope
+* **Target 2:** Review the Issue Register for individual stakeholder challenges, use surveys and interviews
+* **Target 3:** Project team apply critical thinking and interpersonal skills
+* **Target 4:** The project team adapts to changing situations and is resilient in the face of challenges
+
+
+
+### Correct Answer Mapping
+
+* **Target 1** -> Stakeholders disagree with project objectives
+* **Target 2** -> Dissatisfied Stakeholders
+* **Target 3** -> Leadership from all members
+* **Target 4** -> High-performing team
+
+
+
+### Explanation
+
+Per the *PMBOK Guide 7th Edition* (p. 15, "Checking Results - Stakeholder" & p. 31, "Checking Results – Team"), frequent scope and requirement churn signals that **stakeholders disagree with project objectives**; reviewing issue logs alongside surveys and interviews diagnoses **dissatisfied stakeholders**; **leadership from all members** manifests when team members apply critical thinking and interpersonal skills; and resilience and adaptability characterize a **high-performing team**.
+
+---
+
+## Question 102
+
+### Scenario / Question Prompt
+
+Match each Change or Communication Artifact / Process to its corresponding scenario description.
+
+### Draggable Options
+
+* Information Radiator updated
+* Change in Adaptive
+* Communications Management Plan
+* Change in Predictive
+
+
+
+### Drop Targets
+
+* **Target 1:** A Product Owner reprioritizes the Product Backlog and adjusts the Product Roadmap
+* **Target 2:** A change request is logged as per the process in the Change Management Plan
+* **Target 3:** Project scope changes updated in an Adaptive project
+* **Target 4:** Changes communicated to the correct stakeholders in the ways they prefer
+
+
+
+### Correct Answer Mapping
+
+* **Target 1** -> Change in Adaptive
+* **Target 2** -> Change in Predictive
+* **Target 3** -> Information Radiator updated
+* **Target 4** -> Communications Management Plan
+
+
+
+### Explanation
+
+A **Change in Adaptive** projects occurs naturally when the Product Owner reprioritizes the Product Backlog and adjusts the roadmap; a **Change in Predictive** projects follows formal integrated change control via a logged change request; scope updates in agile environments are made transparent by having the **Information Radiator updated**; and the **Communications Management Plan** governs how updates are delivered according to stakeholder preferences.
+
+---
+
+## Question 103
+
+### Scenario / Question Prompt
+
+Match each Project Artifact or Ceremony to the key governance or delivery question it answers.
+
+### Draggable Options
+
+* Business Case and Benefits Management Plan
+* Sprint Reviews
+* Project Charter
+* Product Backlog and User Stories
+
+
+
+### Drop Targets
+
+* **Target 1:** Is the project supported by the organization and allowed the resources to proceed?
+* **Target 2:** Is the project on track to realize the intended outcomes in the timeframe they were planned?
+* **Target 3:** Does the adaptive project team understand the product requirements?
+* **Target 4:** Do stakeholders accept and are satisfied with project deliverables?
+
+
+
+### Correct Answer Mapping
+
+* **Target 1** -> Project Charter
+* **Target 2** -> Business Case and Benefits Management Plan
+* **Target 3** -> Product Backlog and User Stories
+* **Target 4** -> Sprint Reviews
+
+
+
+### Explanation
+
+The **Project Charter** confirms organizational authorization and resource commitment; the **Business Case and Benefits Management Plan** track whether expected business value and outcomes are being realized on schedule; the **Product Backlog and User Stories** clarify product requirements for an adaptive team; and **Sprint Reviews** validate stakeholder acceptance and satisfaction with working increments.
+
+---
+
+## Question 104
+
+### Scenario / Question Prompt
+
+Match each Stakeholder or Team Measurement Tool / Indicator to its corresponding description.
+
+### Draggable Options
+
+* Low Team Morale
+* Mood Chart
+* Net Promoter Score
+* Surveys
+
+
+
+### Drop Targets
+
+* **Target 1:** High rates of unplanned team turnover
+* **Target 2:** Track how stakeholders are feeling using colors, numbers or emojis
+* **Target 3:** Measure the degree to which a stakeholder or customer is willing to recommend a product to others
+* **Target 4:** Asking project team members to rate their agreement with statements such as “I feel my work contributes to the overall outcomes.”
+
+
+
+### Correct Answer Mapping
+
+* **Target 1** -> Low Team Morale
+* **Target 2** -> Mood Chart
+* **Target 3** -> Net Promoter Score
+* **Target 4** -> Surveys
+
+
+
+### Explanation
+
+Per the *PMBOK Guide 7th Edition* (p. 103, "Measures - Stakeholders"), high unplanned turnover is a key warning sign of **Low Team Morale**; a **Mood Chart** visually captures stakeholder sentiment via colors, numbers, or emojis; **Net Promoter Score (NPS)** gauges customer willingness to recommend a product or service; and **Surveys** gather structured quantitative feedback on team engagement and alignment.
+
+---
+
+## Question 105
+
+### Scenario / Question Prompt
+
+Match each Uncertainty Domain Concept to its corresponding definition and recommended response approach.
+
+### Draggable Options
+
+* Risk
+* Ambiguity
+* Complexity
+* Volatility
+
+
+
+### Drop Targets
+
+* **Target 1:** A state of being unclear or having difficulty identifying the underlying cause of events. Use prototypes and experiments.
+* **Target 2:** The possibility for rapid and unpredictable change. Use alternatives and reserves.
+* **Target 3:** An event that, if it occurs, has a positive or negative effect on one or more project objectives.
+* **Target 4:** Many interconnected influences that behave in diverse ways. Reframe or disconnect parts of the system.
+
+
+
+### Correct Answer Mapping
+
+* **Target 1** -> Ambiguity
+* **Target 2** -> Volatility
+* **Target 3** -> Risk
+* **Target 4** -> Complexity
+
+
+
+### Explanation
+
+Per the *PMBOK Guide 7th Edition* (pp. 119–122, "Uncertainty"), **Ambiguity** involves unclear situations addressed through prototypes and experiments; **Volatility** reflects rapid, unpredictable change countered with alternatives analysis and reserves; **Risk** is an uncertain event or condition impacting project objectives positively or negatively; and **Complexity** arises from numerous interacting system elements managed by decoupling or reframing.
+
+---
+
+## Question 106
+
+### Scenario / Question Prompt
+
+Match each Project Estimate Type to its corresponding accuracy variance range.
+
+### Draggable Options
+
+* -10% to +25%
+* -5% to +10%
+* -25% to +75%
+* 0%
+* -15% to +50%
+
+
+
+### Drop Targets
+
+* **Target 1:** Rough Order of Magnitude (ROM)
+* **Target 2:** Preliminary Estimate
+* **Target 3:** Budget Estimate
+* **Target 4:** Definitive Estimate
+* **Target 5:** Final Estimate
+
+
+
+### Correct Answer Mapping
+
+* **Target 1** -> -25% to +75%
+* **Target 2** -> -15% to +50%
+* **Target 3** -> -10% to +25%
+* **Target 4** -> -5% to +10%
+* **Target 5** -> 0%
+
+
+
+### Explanation
+
+Estimation precision narrows progressively as project details mature: an early **Rough Order of Magnitude (ROM)** carries a wide range of **-25% to +75%**, a **Preliminary Estimate** narrows to **-15% to +50%**, a **Budget Estimate** refines to **-10% to +25%**, a **Definitive Estimate** tightens to **-5% to +10%** once detailed WBS packages are defined, and the **Final Estimate** reaches **0%** variance upon project completion.
+
+---
+
+## Question 107
+
+### Scenario / Question Prompt
+
+Categorize each project attribute under either Predictive or Adaptive (Agile) development approaches.
+
+### Draggable Options
+
+* Variable Cost
+* Fixed Cost
+* Servant Leadership
+* Directing Leadership
+* Prefer written communication
+* Prefer face-to-face communication
+* Requirements defined at beginning
+* Requirements progressively elaborated
+
+
+
+### Drop Targets
+
+* **Predictive:**
+* **Adaptive (Agile):**
+
+
+
+### Correct Answer Mapping
+
+* **Predictive** -> Variable Cost, Directing Leadership, Prefer written communication, Requirements defined at beginning
+* **Adaptive (Agile)** -> Fixed Cost, Servant Leadership, Prefer face-to-face communication, Requirements progressively elaborated
+
+
+
+### Explanation
+
+**Predictive** projects typically define **requirements at the beginning**, rely on formal **written communication** and **directing leadership**, and allow **variable cost** adjustments as fixed scope is executed. **Adaptive (Agile)** projects maintain a **fixed cost** (via stable sprint teams), rely on **servant leadership** and **face-to-face communication**, and allow **requirements to be progressively elaborated** over time.
+
+---
+
+## Question 108
+
+### Scenario / Question Prompt
+
+Match each Risk Management Process to its corresponding scenario description.
+
+### Draggable Options
+
+* Identify Risk
+* Plan Risk Responses
+* Plan Risk Management
+* Perform Quantitative Risk Analysis
+
+
+
+### Drop Targets
+
+* **Target 1:** Ben is numerically analyzing the effect of uncertainty on the project objectives
+* **Target 2:** Michael is defining the degree, type, and visibility of risk management activities for the project
+* **Target 3:** Sarah is finding and categorizing individual project risks as well as sources of overall project risk
+* **Target 4:** Isabel is developing options and selecting strategies to address project risk exposure
+
+
+
+### Correct Answer Mapping
+
+* **Target 1** -> Perform Quantitative Risk Analysis
+* **Target 2** -> Plan Risk Management
+* **Target 3** -> Identify Risk
+* **Target 4** -> Plan Risk Responses
+
+
+
+### Explanation
+
+Per *Process Groups: A Practice Guide* (p. 113, "Plan Risk Management"), **Perform Quantitative Risk Analysis** numerically models the combined impact of uncertainty on project goals; **Plan Risk Management** establishes the methodology and governance for risk activities; **Identify Risk** uncovers and documents individual and overall risk sources; and **Plan Risk Responses** formulates actionable strategies to address risk exposure.
+
+---
+
+## Question 109
+
+### Scenario / Question Prompt
+
+Match each Critical Path and Schedule Compression Concept to its corresponding scenario description.
+
+### Draggable Options
+
+* Fast Tracking
+* Schedule Crashing
+* Lag Time
+* Lead Time
+
+
+
+### Drop Targets
+
+* **Target 1:** Task B is on the Critical Path and is delayed by 3 days
+* **Target 2:** Task D is essential and has 2 days of available float
+* **Target 3:** Task A and B are performed in sequence but can be done in parallel
+* **Target 4:** The team bring Task C forward to start it while Task D is still being worked on
+
+
+
+### Correct Answer Mapping
+
+* **Target 1** -> Schedule Crashing
+* **Target 2** -> Lag Time
+* **Target 3** -> Fast Tracking
+* **Target 4** -> Lead Time
+
+
+
+### Explanation
+
+Per *Process Groups: A Practice Guide* (p. 262, "Critical Path Method"), when a critical path task slips by 3 days, **Schedule Crashing** adds resources to recover lost time; **Lag Time** introduces a waiting period or delay buffer between activities where float permits; **Fast Tracking** overlaps sequential tasks in parallel to compress the schedule; and **Lead Time** accelerates a successor activity so it starts before its predecessor finishes.
+
+---
+
+## Question 110
+
+### Scenario / Question Prompt
+
+Match each Scope and Quality Management Process to its corresponding description.
+
+### Draggable Options
+
+* Validate Scope
+* Manage Quality Assurance
+* Monitor and Control Scope
+* Assess and Implement Changes
+
+
+
+### Drop Targets
+
+* **Target 1:** Ensures the project outputs are complete, correct, and meet customer expectations
+* **Target 2:** The formal acceptance of the project deliverables
+* **Target 3:** The process of reviewing and approving changes to deliverables and project documents
+* **Target 4:** Ensures project processes are performed in line with stakeholder expectations
+
+
+
+### Correct Answer Mapping
+
+* **Target 1** -> Monitor and Control Scope
+* **Target 2** -> Validate Scope
+* **Target 3** -> Assess and Implement Changes
+* **Target 4** -> Manage Quality Assurance
+
+
+
+### Explanation
+
+Per the *PMBOK Guide 8th Edition* (p. 23, "Manage Quality Assurance" & p. 29, "Assess and Implement Changes"), **Monitor and Control Scope** verifies deliverables against requirements to prevent scope creep; **Validate Scope** obtains formal customer sign-off on completed deliverables; **Assess and Implement Changes** evaluates and integrates approved modifications; and **Manage Quality Assurance** audits processes to ensure compliance with organizational quality standards.
+
+---
+
+## Question 111
+
+### Scenario / Question Prompt
+
+Match each Myers-Briggs (MBTI) Personality Dimension to its corresponding behavioral trait description.
+
+### Draggable Options
+
+* Introversion (I)
+* Extraversion (E)
+* Sensing (S)
+* Intuition (N)
+* Thinking (T)
+* Feeling (F)
+* Judging (J)
+* Perceiving (P)
+
+
+
+### Drop Targets
+
+* **Target 1:** Enjoys social interaction
+* **Target 2:** Use their senses to determine reality
+* **Target 3:** Use intuition to find patterns
+* **Target 4:** Are logical and impersonal
+* **Target 5:** Focus on feelings and emotions
+* **Target 6:** Judge with firm fast decisions
+* **Target 7:** Prefers solitary activities
+* **Target 8:** Perceive with a flexible and adaptable approach
+
+
+
+### Correct Answer Mapping
+
+* **Target 1** -> Extraversion (E)
+* **Target 2** -> Sensing (S)
+* **Target 3** -> Intuition (N)
+* **Target 4** -> Thinking (T)
+* **Target 5** -> Feeling (F)
+* **Target 6** -> Judging (J)
+* **Target 7** -> Introversion (I)
+* **Target 8** -> Perceiving (P)
+
+
+
+### Explanation
+
+In the MBTI personality framework, **Extraversion (E)** gains energy from social engagement while **Introversion (I)** recharges through solitary reflection; **Sensing (S)** relies on concrete observable facts whereas **Intuition (N)** identifies abstract patterns; **Thinking (T)** prioritizes objective logic over **Feeling (F)**'s emphasis on values and emotions; and **Judging (J)** prefers decisive structure while **Perceiving (P)** favors flexibility and adaptability.
+
+---
+
