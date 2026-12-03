@@ -46,7 +46,7 @@
         <button id="shuffle-btn" title="Shuffle Options" class="p-1.5 text-xs font-semibold rounded-lg border border-slate-300 bg-white text-slate-600">
           🔀
         </button>
-        <button id="bookmark-btn" title="Bookmark Question" class="p-1.5 text-sm rounded-lg border border-slate-300 bg-white">
+        <button id="bookmark-btn" title="Bookmark Entire Question" class="p-1.5 text-sm rounded-lg border border-slate-300 bg-white">
           ☆
         </button>
       </div>
@@ -84,7 +84,7 @@
 
     <!-- Instructions Banner -->
     <div id="helper-banner" class="text-xs text-center text-slate-500 bg-slate-200/70 py-1.5 px-3 rounded-lg">
-      👇 Tap an option in the bottom tray, then tap a target box below to place it.
+      👇 Tap an option below, then tap a target box to place it. Tap ☆ on any target to star that concept!
     </div>
 
     <!-- Drop Targets Container -->
@@ -124,7 +124,7 @@
     </div>
   </footer>
 
-  <!-- 📊 STATS, ROUNDS HISTORY & WEAKNESS DASHBOARD MODAL -->
+  <!-- 📊 STATS, ROUNDS HISTORY & STARRED CONCEPTS MODAL -->
   <div id="stats-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
     <div class="bg-white w-full max-w-lg rounded-t-2xl sm:rounded-2xl p-5 shadow-xl max-h-[88vh] overflow-y-auto space-y-4">
       
@@ -146,7 +146,6 @@
             <div class="text-[10px] text-slate-400 uppercase">Round Pass Rate</div>
           </div>
         </div>
-        <!-- Current Round Progress Bar -->
         <div class="w-full h-2 bg-slate-700 rounded-full overflow-hidden">
           <div id="cur-round-bar" class="bg-indigo-400 h-full transition-all duration-300" style="width: 0%"></div>
         </div>
@@ -155,6 +154,17 @@
           <button id="finish-round-btn" class="px-3 py-1.5 rounded-lg bg-indigo-500 hover:bg-indigo-400 active:scale-95 text-white text-xs font-bold transition">
             ✓ Log Round & Start Next
           </button>
+        </div>
+      </div>
+
+      <!-- ⭐ STARRED CONCEPTS / MAPPINGS TO REVIEW -->
+      <div>
+        <div class="flex items-center justify-between mb-1.5">
+          <span class="text-xs font-bold uppercase tracking-wider text-amber-600">⭐ Starred Concepts to Review</span>
+          <span id="starred-concepts-count" class="text-[11px] font-semibold text-amber-600">0 Starred</span>
+        </div>
+        <div id="starred-concepts-list" class="space-y-1.5 max-h-48 overflow-y-auto">
+          <!-- Populated by JS -->
         </div>
       </div>
 
@@ -189,18 +199,22 @@
       <!-- Question Bank Breakdown (Quick Filter Buttons) -->
       <div>
         <div class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-1.5">Mastery Breakdown (Tap to Filter)</div>
-        <div class="grid grid-cols-3 gap-2 text-center">
+        <div class="grid grid-cols-4 gap-1.5 text-center">
           <button onclick="selectFilterFromModal('all')" class="p-2 rounded-xl border border-emerald-200 bg-emerald-50 text-emerald-800 hover:bg-emerald-100 transition">
             <div id="stat-mastered-count" class="text-base font-bold">0</div>
-            <div class="text-[11px] font-semibold">🟢 Mastered</div>
+            <div class="text-[10px] font-semibold">🟢 Master</div>
           </button>
           <button onclick="selectFilterFromModal('weak')" class="p-2 rounded-xl border border-rose-200 bg-rose-50 text-rose-800 hover:bg-rose-100 transition">
             <div id="stat-weak-count" class="text-base font-bold">0</div>
-            <div class="text-[11px] font-semibold">🔴 Weak</div>
+            <div class="text-[10px] font-semibold">🔴 Weak</div>
           </button>
           <button onclick="selectFilterFromModal('unseen')" class="p-2 rounded-xl border border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100 transition">
             <div id="stat-unseen-count" class="text-base font-bold">0</div>
-            <div class="text-[11px] font-semibold">⚪ Unseen</div>
+            <div class="text-[10px] font-semibold">⚪ Unseen</div>
+          </button>
+          <button onclick="selectFilterFromModal('bookmarked')" class="p-2 rounded-xl border border-amber-200 bg-amber-50 text-amber-800 hover:bg-amber-100 transition">
+            <div id="stat-saved-count" class="text-base font-bold">0</div>
+            <div class="text-[10px] font-semibold">★ Saved</div>
           </button>
         </div>
       </div>
