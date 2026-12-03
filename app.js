@@ -4,7 +4,7 @@ let filteredQuestions = [];
 let currentIndex = 0;
 
 let selectedOption = null;     // Currently highlighted option in the bottom dock
-let userPlacements = {};       // { targetId: ["Option 1", "Option 2"] } (Now supports arrays!)
+let userPlacements = {};       // { targetId: ["Option 1", "Option 2"] }
 let isChecked = false;         // Whether the current question has been graded
 let filterMode = 'all';        // 'all' | 'weak' | 'unseen' | 'bookmarked'
 
@@ -14,10 +14,13 @@ let questionStats = JSON.parse(localStorage.getItem('pmp_stats_v2') || '{}');
 // 2. Past Completed Rounds History: [ { roundNum, date, answered, correct, passRate, targetHits, targetTotal, targetRate } ]
 let roundHistory = JSON.parse(localStorage.getItem('pmp_round_history') || '[]');
 
-// 3. Current Active Round Tracker: { roundNum, results: { [qId]: { isPerfect: bool, targetHits: num, targetTotal: num } }, startedAt }
+// 3. Current Active Round Tracker
 let currentRound = JSON.parse(localStorage.getItem('pmp_current_round') || 'null') || createFreshRound(roundHistory.length + 1);
 
+// 4. Bookmarked Questions AND Starred Individual Concepts/Targets ("qId:targetId", e.g., "19:t5")
 let bookmarkedIds = JSON.parse(localStorage.getItem('pmp_bookmarks') || '[]');
+let starredConcepts = JSON.parse(localStorage.getItem('pmp_starred_concepts') || '[]');
+
 let savedQuestionId = parseInt(localStorage.getItem('pmp_last_q') || '1', 10);
 
 function createFreshRound(roundNum) {
@@ -65,21 +68,18 @@ async function loadQuestions() {
   }
 }
 
-// Smart helper: splits a mapping string into an array of options (even if an option itself contains a comma)
+// Smart helper: splits a mapping string into an array of options
 function extractMappedAnswers(rawAnswerStr, validOptions) {
   if (!rawAnswerStr) return [];
   const trimmed = rawAnswerStr.trim();
 
-  // If the entire string exactly matches a single option, return it as a 1-item array
   if (validOptions.includes(trimmed)) {
     return [trimmed];
   }
 
-  // Otherwise, match against known options or split by comma
   const matched = [];
   let remaining = trimmed;
 
-  // Sort options by length descending so longer option names match first
   const sortedOpts = [...validOptions].sort((a, b) => b.length - a.length);
   sortedOpts.forEach(opt => {
     if (remaining.includes(opt)) {
@@ -93,7 +93,6 @@ function extractMappedAnswers(rawAnswerStr, validOptions) {
   return trimmed.split(',').map(s => s.trim()).filter(Boolean);
 }
 
-// Normalize target answers array whether loaded from Markdown or legacy JSON
 function getTargetExpectedAnswers(target, validOptions = []) {
   if (Array.isArray(target.answers) && target.answers.length > 0) {
     return target.answers;
@@ -167,6 +166,46 @@ function parseMarkdownToJSON(mdText) {
   }
   return questions;
 }
+
+// --- STARRED CONCEPTS & BOOKMARK HELPERS ---
+function isConceptStarred(qId, targetId) {
+  return starredConcepts.includes(`${qId}:${targetId}`);
+}
+
+function hasAnyStarredConceptInQuestion(qId) {
+  const prefix = `${qId}:`;
+  return starredConcepts.some(key => key.startsWith(prefix));
+}
+
+function isQuestionInSavedFilter(qId) {
+  return bookmarkedIds.includes(qId) || hasAnyStarredConceptInQuestion(qId);
+}
+
+function getSavedQuestionsCount() {
+  return allQuestions.filter(q => isQuestionInSavedFilter(q.id)).length;
+}
+
+window.toggleConceptStar = function(qId, targetId) {
+  const key = `${qId}:${targetId}`;
+  if (starredConcepts.includes(key)) {
+    starredConcepts = starredConcepts.filter(k => k !== key);
+  } else {
+    starredConcepts.push(key);
+  }
+  localStorage.setItem('pmp_starred_concepts', JSON.stringify(starredConcepts));
+  updateFilterButtonUI();
+  updateBookmarkButtonUI();
+  renderInteractiveArea(); // Re-renders the star icon on the target without touching answers!
+};
+
+window.removeStarredConceptFromModal = function(key) {
+  starredConcepts = starredConcepts.filter(k => k !== key);
+  localStorage.setItem('pmp_starred_concepts', JSON.stringify(starredConcepts));
+  updateFilterButtonUI();
+  updateBookmarkButtonUI();
+  renderInteractiveArea();
+  openStatsModal();
+};
 
 // --- MASTERY, ROUND & ACCURACY HELPERS ---
 function getQStat(qId) {
@@ -281,7 +320,8 @@ function applyFilter(mode, targetQuestionId = null) {
   } else if (mode === 'unseen') {
     filteredQuestions = allQuestions.filter(q => getQuestionStatus(q.id) === 'unseen');
   } else if (mode === 'bookmarked') {
-    filteredQuestions = allQuestions.filter(q => bookmarkedIds.includes(q.id));
+    // Includes both whole-bookmarked questions AND questions with starred sub-concepts!
+    filteredQuestions = allQuestions.filter(q => isQuestionInSavedFilter(q.id));
   } else {
     filteredQuestions = [...allQuestions];
   }
@@ -307,6 +347,7 @@ function updateFilterButtonUI() {
   const btn = document.getElementById('filter-btn');
   const weakCount = allQuestions.filter(q => getQuestionStatus(q.id) === 'weak').length;
   const unseenCount = allQuestions.filter(q => getQuestionStatus(q.id) === 'unseen').length;
+  const savedCount = getSavedQuestionsCount();
 
   if (filterMode === 'all') {
     btn.textContent = `All (${allQuestions.length})`;
@@ -318,7 +359,7 @@ function updateFilterButtonUI() {
     btn.textContent = `⚪ Unseen (${unseenCount})`;
     btn.className = 'px-2 py-1.5 text-xs font-semibold rounded-lg border border-slate-400 bg-slate-100 text-slate-800';
   } else {
-    btn.textContent = `★ Saved (${bookmarkedIds.length})`;
+    btn.textContent = `★ Saved (${savedCount})`;
     btn.className = 'px-2 py-1.5 text-xs font-semibold rounded-lg border border-amber-300 bg-amber-50 text-amber-700';
   }
 }
@@ -328,10 +369,21 @@ function updateBookmarkButtonUI() {
   const q = filteredQuestions[currentIndex];
   const bmBtn = document.getElementById('bookmark-btn');
   const isBm = bookmarkedIds.includes(q.id);
-  bmBtn.textContent = isBm ? '★' : '☆';
-  bmBtn.className = isBm
+  const hasStarredSub = hasAnyStarredConceptInQuestion(q.id);
+
+  bmBtn.textContent = (isBm || hasStarredSub) ? '★' : '☆';
+  bmBtn.className = (isBm || hasStarredSub)
     ? 'p-1.5 text-sm rounded-lg border border-amber-300 bg-amber-50 text-amber-500 font-bold'
     : 'p-1.5 text-sm rounded-lg border border-slate-300 bg-white text-slate-400';
+
+  // Update dropdown option label if starred state changed
+  const select = document.getElementById('question-select');
+  if (select && select.options[currentIndex]) {
+    const st = getQuestionStatus(q.id);
+    const icon = st === 'mastered' ? '🟢' : (st === 'weak' ? '🔴' : '⚪');
+    const starTag = isQuestionInSavedFilter(q.id) ? ' ★' : '';
+    select.options[currentIndex].text = `${icon} Q${q.id}${starTag} (${currentIndex + 1}/${filteredQuestions.length})`;
+  }
 }
 
 // --- QUESTION RENDERING ---
@@ -354,13 +406,13 @@ function loadCurrentQuestion(shuffleOptions = false) {
     .map((item, idx) => {
       const st = getQuestionStatus(item.id);
       const icon = st === 'mastered' ? '🟢' : (st === 'weak' ? '🔴' : '⚪');
-      return `<option value="${idx}" ${idx === currentIndex ? 'selected' : ''}>${icon} Q${item.id} (${idx + 1}/${filteredQuestions.length})</option>`;
+      const starTag = isQuestionInSavedFilter(item.id) ? ' ★' : '';
+      return `<option value="${idx}" ${idx === currentIndex ? 'selected' : ''}>${icon} Q${item.id}${starTag} (${idx + 1}/${filteredQuestions.length})</option>`;
     })
     .join('');
 
   updateBookmarkButtonUI();
 
-  // Detect if any target in this question accepts multiple answers
   const hasMultiTarget = q.targets.some(t => getTargetExpectedAnswers(t, q.options).length > 1);
   if (hasMultiTarget) {
     document.getElementById('q-badge').textContent = 'Categorization (Multi-Drop)';
@@ -417,7 +469,6 @@ function renderInteractiveArea() {
   const optionsPool = document.getElementById('options-pool');
   const actionBtn = document.getElementById('action-btn');
 
-  // Flatten all placed arrays to know which options are used up
   const placedValues = Object.values(userPlacements).flat();
   const availableOptions = q.options.filter(opt => !placedValues.includes(opt));
 
@@ -426,20 +477,26 @@ function renderInteractiveArea() {
     const maxItems = Math.max(1, expectedArr.length);
     const placedArr = userPlacements[t.id] || [];
     const isMulti = maxItems > 1;
+    const isStarred = isConceptStarred(q.id, t.id);
 
-    // Order-independent check: every expected item is present and lengths match
     const isTargetPerfect =
       placedArr.length === expectedArr.length &&
       expectedArr.every(ans => placedArr.includes(ans));
 
-    let cardBorder = 'border-slate-200 bg-white';
+    let cardBorder = isStarred
+      ? 'border-amber-300 bg-amber-50/20 ring-1 ring-amber-200'
+      : 'border-slate-200 bg-white';
+
     if (isChecked) {
       cardBorder = isTargetPerfect
         ? 'border-emerald-300 bg-emerald-50/30'
         : 'border-rose-300 bg-rose-50/30';
     }
 
-    // Render placed items (works for both 1-item and multi-item targets!)
+    const starBtnClass = isStarred
+      ? 'text-amber-500 bg-amber-50 border-amber-200 font-bold'
+      : 'text-slate-300 bg-slate-50 border-slate-200 hover:text-amber-400';
+
     const placedPillsHTML = placedArr.map(item => {
       const isItemCorrect = expectedArr.includes(item);
       const escapedItem = item.replace(/'/g, "\\'");
@@ -461,7 +518,6 @@ function renderInteractiveArea() {
       `;
     }).join('');
 
-    // Render drop zone prompt if more items can still be placed
     let emptySlotHTML = '';
     if (!isChecked && placedArr.length < maxItems) {
       const canDropNow = Boolean(selectedOption);
@@ -490,10 +546,20 @@ function renderInteractiveArea() {
     return `
       <div onclick="handleTargetTap('${t.id}')" class="rounded-xl p-3.5 shadow-sm border ${cardBorder} transition cursor-pointer select-none">
         <div class="flex flex-col gap-2">
-          <div class="flex items-center justify-between">
-            <span class="text-xs font-bold uppercase tracking-wide text-slate-400">${t.label}</span>
-            ${isMulti ? `<span class="text-[11px] font-semibold text-slate-400">${placedArr.length} / ${maxItems} items</span>` : ''}
+          
+          <!-- Target Header Row + Concept Star Button -->
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <span class="text-xs font-bold uppercase tracking-wide text-slate-400">${t.label}</span>
+              ${isMulti ? `<span class="text-[11px] font-semibold text-slate-400">(${placedArr.length}/${maxItems})</span>` : ''}
+            </div>
+            <button onclick="event.stopPropagation(); toggleConceptStar(${q.id}, '${t.id}')"
+              title="Star this specific concept for review"
+              class="px-2 py-0.5 rounded-md border text-xs transition active:scale-90 ${starBtnClass}">
+              ${isStarred ? '★ Concept Saved' : '☆ Star Concept'}
+            </button>
           </div>
+
           ${t.prompt ? `<div class="text-sm text-slate-700 leading-snug">${formatInlineMarkdown(t.prompt)}</div>` : ''}
           
           <div class="mt-1 space-y-1.5">
@@ -571,13 +637,11 @@ window.handleTargetTap = function(targetId) {
 
   if (selectedOption) {
     if (maxItems === 1) {
-      // Single-slot target: replace existing option
       userPlacements[targetId] = [selectedOption];
       selectedOption = null;
       renderInteractiveArea();
       return;
     } else {
-      // Multi-slot categorization target: append option if room remains
       if (currentArr.length < maxItems && !currentArr.includes(selectedOption)) {
         currentArr.push(selectedOption);
         userPlacements[targetId] = currentArr;
@@ -588,7 +652,6 @@ window.handleTargetTap = function(targetId) {
     }
   }
 
-  // If no option is selected and user taps a 1-slot filled target, clear it
   if (!selectedOption && maxItems === 1 && currentArr.length > 0) {
     delete userPlacements[targetId];
     renderInteractiveArea();
@@ -603,7 +666,6 @@ function checkCurrentAnswer() {
   let correctHits = 0;
   let totalExpectedItems = 0;
 
-  // Order-independent scoring across all targets
   q.targets.forEach(t => {
     const expectedArr = getTargetExpectedAnswers(t, q.options);
     const placedArr = userPlacements[t.id] || [];
@@ -662,8 +724,9 @@ function checkCurrentAnswer() {
   }
 }
 
-// --- STATS & ROUNDS DASHBOARD MODAL ---
+// --- STATS, ROUNDS & STARRED CONCEPTS MODAL ---
 function openStatsModal() {
+  // 1. Current Active Round Card
   const rm = getCurrentRoundMetrics();
   const totalBank = allQuestions.length || 110;
   document.getElementById('cur-round-title').textContent = `🏁 Current Round #${rm.roundNum}`;
@@ -674,6 +737,44 @@ function openStatsModal() {
     ? `Target Acc: ${rm.targetRate}% (${rm.targetHits}/${rm.targetTotal})`
     : `Target Acc: --%`;
 
+  // 2. Populate Starred Sub-Concepts Flashcard List
+  const starredListEl = document.getElementById('starred-concepts-list');
+  const starredCountEl = document.getElementById('starred-concepts-count');
+  starredCountEl.textContent = `${starredConcepts.length} Starred`;
+
+  if (starredConcepts.length === 0) {
+    starredListEl.innerHTML = `<div class="text-xs text-slate-400 italic py-2.5 px-3 rounded-lg bg-slate-50 border border-slate-200">Tap <strong>"☆ Star Concept"</strong> on any target box inside a question to save specific concept mappings here for quick flashcard review!</div>`;
+  } else {
+    const itemsHTML = starredConcepts.map(key => {
+      const [qIdStr, tId] = key.split(':');
+      const qId = parseInt(qIdStr, 10);
+      const qObj = allQuestions.find(item => item.id === qId);
+      if (!qObj) return '';
+      const tObj = qObj.targets.find(t => t.id === tId);
+      if (!tObj) return '';
+
+      const expectedArr = getTargetExpectedAnswers(tObj, qObj.options);
+
+      return `
+        <div onclick="jumpToQuestionFromModal(${qObj.id})" class="p-2.5 rounded-xl border border-amber-200 bg-amber-50/60 hover:bg-amber-100/70 transition cursor-pointer flex items-start justify-between gap-2">
+          <div class="space-y-1">
+            <div class="flex items-center gap-1.5">
+              <span class="text-[11px] font-extrabold px-1.5 py-0.5 rounded bg-amber-200 text-amber-900">Q${qObj.id} • ${tObj.label}</span>
+              <span class="text-xs font-bold text-indigo-700">&rarr; ${expectedArr.join(' • ')}</span>
+            </div>
+            ${tObj.prompt ? `<div class="text-xs text-slate-700 leading-snug">${formatInlineMarkdown(tObj.prompt)}</div>` : `<div class="text-xs text-slate-500 italic">${formatInlineMarkdown(qObj.scenario)}</div>`}
+          </div>
+          <button onclick="event.stopPropagation(); removeStarredConceptFromModal('${key}')" title="Unstar Concept" class="text-xs text-slate-400 hover:text-rose-600 px-1.5 py-0.5">
+            ✕
+          </button>
+        </div>
+      `;
+    }).filter(Boolean).join('');
+
+    starredListEl.innerHTML = itemsHTML || `<div class="text-xs text-slate-400 italic py-2">No matching starred concepts found.</div>`;
+  }
+
+  // 3. Populate Past Rounds History Log
   document.getElementById('rounds-completed-badge').textContent = `${roundHistory.length} Completed`;
   const historyList = document.getElementById('round-history-list');
 
@@ -717,6 +818,7 @@ function openStatsModal() {
     }).join('');
   }
 
+  // 4. All-Time Cumulative Metrics
   let totalAttempts = 0;
   let totalCorrect = 0;
   let totalTargetHits = 0;
@@ -755,7 +857,9 @@ function openStatsModal() {
   document.getElementById('stat-mastered-count').textContent = masteredCount;
   document.getElementById('stat-weak-count').textContent = weakCount;
   document.getElementById('stat-unseen-count').textContent = unseenCount;
+  document.getElementById('stat-saved-count').textContent = getSavedQuestionsCount();
 
+  // 5. Weakest Questions list
   const weakestList = document.getElementById('weakest-list');
   const weakest = attemptedQuestions
     .filter(item => getQuestionStatus(item.q.id) === 'weak')
