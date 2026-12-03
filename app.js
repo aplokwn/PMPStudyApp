@@ -4,7 +4,7 @@ let filteredQuestions = [];
 let currentIndex = 0;
 
 let selectedOption = null;     // Currently highlighted option in the bottom dock
-let userPlacements = {};       // { targetId: "Option Text" }
+let userPlacements = {};       // { targetId: ["Option 1", "Option 2"] } (Now supports arrays!)
 let isChecked = false;         // Whether the current question has been graded
 let filterMode = 'all';        // 'all' | 'weak' | 'unseen' | 'bookmarked'
 
@@ -40,7 +40,6 @@ async function loadQuestions() {
   const cacheBuster = '?t=' + Date.now();
 
   try {
-    // 1. Load questions.md first (always fresh, bypasses browser cache)
     const resMd = await fetch('questions.md' + cacheBuster, { cache: 'no-store' });
     if (resMd.ok) {
       const mdText = await resMd.text();
@@ -51,7 +50,6 @@ async function loadQuestions() {
       }
     }
 
-    // 2. Fallback to questions.json if questions.md is not found
     const resJson = await fetch('questions.json' + cacheBuster, { cache: 'no-store' });
     if (resJson.ok) {
       allQuestions = await resJson.json();
@@ -65,6 +63,45 @@ async function loadQuestions() {
     document.getElementById('scenario-text').textContent =
       'Error loading questions. Ensure questions.md is in the same folder.';
   }
+}
+
+// Smart helper: splits a mapping string into an array of options (even if an option itself contains a comma)
+function extractMappedAnswers(rawAnswerStr, validOptions) {
+  if (!rawAnswerStr) return [];
+  const trimmed = rawAnswerStr.trim();
+
+  // If the entire string exactly matches a single option, return it as a 1-item array
+  if (validOptions.includes(trimmed)) {
+    return [trimmed];
+  }
+
+  // Otherwise, match against known options or split by comma
+  const matched = [];
+  let remaining = trimmed;
+
+  // Sort options by length descending so longer option names match first
+  const sortedOpts = [...validOptions].sort((a, b) => b.length - a.length);
+  sortedOpts.forEach(opt => {
+    if (remaining.includes(opt)) {
+      matched.push(opt);
+      remaining = remaining.replace(opt, '');
+    }
+  });
+
+  if (matched.length > 0) return matched;
+
+  return trimmed.split(',').map(s => s.trim()).filter(Boolean);
+}
+
+// Normalize target answers array whether loaded from Markdown or legacy JSON
+function getTargetExpectedAnswers(target, validOptions = []) {
+  if (Array.isArray(target.answers) && target.answers.length > 0) {
+    return target.answers;
+  }
+  if (typeof target.answer === 'string' && target.answer.trim()) {
+    return extractMappedAnswers(target.answer, validOptions);
+  }
+  return [];
 }
 
 // --- BUILT-IN MARKDOWN TO JSON PARSER ---
@@ -95,7 +132,9 @@ function parseMarkdownToJSON(mdText) {
     (sections['Correct Answer Mapping'] || '').split(/\r?\n/).forEach(line => {
       const match = line.trim().match(/^[\*\-]\s+\*\*(.*?)\*\*\s*->\s*(.*)/);
       if (match) {
-        answersMap[match[1].trim().replace(/:$/, '')] = match[2].trim();
+        const key = match[1].trim().replace(/:$/, '');
+        const rawVal = match[2].trim();
+        answersMap[key] = extractMappedAnswers(rawVal, options);
       }
     });
 
@@ -108,8 +147,18 @@ function parseMarkdownToJSON(mdText) {
       if (match) {
         const label = match[1].trim().replace(/:$/, '');
         const prompt = match[2].trim().replace(/^:\s*/, '');
+        const expectedArr = answersMap[label] || [];
+
         if (label.toLowerCase().startsWith('step')) type = 'ordering';
-        targets.push({ id: `t${tIdx++}`, label, prompt, answer: answersMap[label] || '' });
+        if (expectedArr.length > 1) type = 'categorization';
+
+        targets.push({
+          id: `t${tIdx++}`,
+          label,
+          prompt,
+          answer: expectedArr.join(', '),
+          answers: expectedArr
+        });
       }
     });
 
@@ -274,7 +323,6 @@ function updateFilterButtonUI() {
   }
 }
 
-// Helper to update only the Bookmark Star icon without resetting question state
 function updateBookmarkButtonUI() {
   if (!filteredQuestions.length) return;
   const q = filteredQuestions[currentIndex];
@@ -312,7 +360,16 @@ function loadCurrentQuestion(shuffleOptions = false) {
 
   updateBookmarkButtonUI();
 
-  document.getElementById('q-badge').textContent = q.type === 'ordering' ? 'Sequential Order' : 'Matching';
+  // Detect if any target in this question accepts multiple answers
+  const hasMultiTarget = q.targets.some(t => getTargetExpectedAnswers(t, q.options).length > 1);
+  if (hasMultiTarget) {
+    document.getElementById('q-badge').textContent = 'Categorization (Multi-Drop)';
+  } else if (q.type === 'ordering') {
+    document.getElementById('q-badge').textContent = 'Sequential Order';
+  } else {
+    document.getElementById('q-badge').textContent = 'Matching';
+  }
+
   renderQuestionHistoryBadge(q.id);
 
   document.getElementById('scenario-text').innerHTML = formatInlineMarkdown(q.scenario);
@@ -360,47 +417,93 @@ function renderInteractiveArea() {
   const optionsPool = document.getElementById('options-pool');
   const actionBtn = document.getElementById('action-btn');
 
-  const placedValues = Object.values(userPlacements);
+  // Flatten all placed arrays to know which options are used up
+  const placedValues = Object.values(userPlacements).flat();
   const availableOptions = q.options.filter(opt => !placedValues.includes(opt));
 
   targetsContainer.innerHTML = q.targets.map(t => {
-    const placedOpt = userPlacements[t.id];
-    const isCorrect = placedOpt === t.answer;
+    const expectedArr = getTargetExpectedAnswers(t, q.options);
+    const maxItems = Math.max(1, expectedArr.length);
+    const placedArr = userPlacements[t.id] || [];
+    const isMulti = maxItems > 1;
+
+    // Order-independent check: every expected item is present and lengths match
+    const isTargetPerfect =
+      placedArr.length === expectedArr.length &&
+      expectedArr.every(ans => placedArr.includes(ans));
 
     let cardBorder = 'border-slate-200 bg-white';
-    let slotStyle = 'border-dashed border-slate-300 bg-slate-50 text-slate-400';
-
-    if (selectedOption && !placedOpt && !isChecked) {
-      slotStyle = 'border-dashed border-indigo-400 bg-indigo-50/50 text-indigo-600 animate-pulse';
-    }
-    if (placedOpt && !isChecked) {
-      slotStyle = 'border-solid border-indigo-500 bg-indigo-50 text-indigo-900 font-semibold';
-    }
     if (isChecked) {
-      if (isCorrect) {
-        cardBorder = 'border-emerald-300 bg-emerald-50/30';
-        slotStyle = 'border-solid border-emerald-500 bg-emerald-100 text-emerald-900 font-semibold';
-      } else {
-        cardBorder = 'border-rose-300 bg-rose-50/30';
-        slotStyle = 'border-solid border-rose-500 bg-rose-100 text-rose-900 font-semibold';
+      cardBorder = isTargetPerfect
+        ? 'border-emerald-300 bg-emerald-50/30'
+        : 'border-rose-300 bg-rose-50/30';
+    }
+
+    // Render placed items (works for both 1-item and multi-item targets!)
+    const placedPillsHTML = placedArr.map(item => {
+      const isItemCorrect = expectedArr.includes(item);
+      const escapedItem = item.replace(/'/g, "\\'");
+
+      let pillStyle = 'border-indigo-500 bg-indigo-50 text-indigo-900 font-semibold';
+      if (isChecked) {
+        pillStyle = isItemCorrect
+          ? 'border-emerald-500 bg-emerald-100 text-emerald-900 font-semibold'
+          : 'border-rose-500 bg-rose-100 text-rose-900 font-semibold';
       }
+
+      return `
+        <div onclick="event.stopPropagation(); removePlacedItem('${t.id}', '${escapedItem}')"
+          class="px-3 py-2 rounded-lg border-2 text-sm flex items-center justify-between ${pillStyle}">
+          <span>${item}</span>
+          ${!isChecked ? '<span class="text-xs text-slate-400 ml-2">✕</span>' : ''}
+          ${isChecked ? (isItemCorrect ? '<span class="ml-2">✅</span>' : '<span class="ml-2">❌</span>') : ''}
+        </div>
+      `;
+    }).join('');
+
+    // Render drop zone prompt if more items can still be placed
+    let emptySlotHTML = '';
+    if (!isChecked && placedArr.length < maxItems) {
+      const canDropNow = Boolean(selectedOption);
+      const slotStyle = canDropNow
+        ? 'border-dashed border-indigo-400 bg-indigo-50/50 text-indigo-600 animate-pulse'
+        : 'border-dashed border-slate-300 bg-slate-50 text-slate-400';
+
+      const placeholderText = selectedOption
+        ? `Tap to place "${selectedOption}"`
+        : (isMulti ? `Tap to place item (${placedArr.length}/${maxItems})` : 'Tap to place option');
+
+      emptySlotHTML = `
+        <div class="px-3 py-2.5 rounded-lg border-2 text-sm flex items-center justify-between ${slotStyle}">
+          <span>${placeholderText}</span>
+        </div>
+      `;
+    } else if (isChecked && placedArr.length === 0) {
+      emptySlotHTML = `
+        <div class="px-3 py-2.5 rounded-lg border-2 border-rose-500 bg-rose-100 text-rose-900 font-semibold text-sm flex items-center justify-between">
+          <span>(No option placed)</span>
+          <span>❌</span>
+        </div>
+      `;
     }
 
     return `
       <div onclick="handleTargetTap('${t.id}')" class="rounded-xl p-3.5 shadow-sm border ${cardBorder} transition cursor-pointer select-none">
         <div class="flex flex-col gap-2">
-          <div class="text-xs font-bold uppercase tracking-wide text-slate-400">${t.label}</div>
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold uppercase tracking-wide text-slate-400">${t.label}</span>
+            ${isMulti ? `<span class="text-[11px] font-semibold text-slate-400">${placedArr.length} / ${maxItems} items</span>` : ''}
+          </div>
           ${t.prompt ? `<div class="text-sm text-slate-700 leading-snug">${formatInlineMarkdown(t.prompt)}</div>` : ''}
           
-          <div class="mt-1 px-3 py-2.5 rounded-lg border-2 text-sm flex items-center justify-between ${slotStyle}">
-            <span>${placedOpt ? placedOpt : (selectedOption ? `Tap to place "${selectedOption}"` : 'Tap to place option')}</span>
-            ${placedOpt && !isChecked ? '<span class="text-xs text-slate-400 ml-2">✕</span>' : ''}
-            ${isChecked ? (isCorrect ? '<span>✅</span>' : '<span>❌</span>') : ''}
+          <div class="mt-1 space-y-1.5">
+            ${placedPillsHTML}
+            ${emptySlotHTML}
           </div>
 
-          ${isChecked && !isCorrect ? `
-            <div class="text-xs text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-lg px-2.5 py-1.5 mt-1">
-              <strong>Correct Answer:</strong> ${t.answer}
+          ${isChecked && !isTargetPerfect ? `
+            <div class="text-xs text-emerald-800 bg-emerald-50 border border-emerald-200 rounded-lg px-2.5 py-1.5 mt-1">
+              <strong>Correct (${expectedArr.length}):</strong> ${expectedArr.join(' • ')}
             </div>
           ` : ''}
         </div>
@@ -411,7 +514,7 @@ function renderInteractiveArea() {
   document.getElementById('remaining-count').textContent = `${availableOptions.length} left`;
 
   if (availableOptions.length === 0) {
-    optionsPool.innerHTML = `<div class="text-xs text-slate-400 italic py-2">All options placed! Tap a target box above if you want to remove an item.</div>`;
+    optionsPool.innerHTML = `<div class="text-xs text-slate-400 italic py-2">All options placed! Tap any placed item above to remove it.</div>`;
   } else {
     optionsPool.innerHTML = availableOptions.map(opt => {
       const isSelected = selectedOption === opt;
@@ -445,17 +548,48 @@ window.handleOptionTap = function(opt) {
   renderInteractiveArea();
 };
 
+window.removePlacedItem = function(targetId, itemText) {
+  if (isChecked) return;
+  if (!userPlacements[targetId]) return;
+  userPlacements[targetId] = userPlacements[targetId].filter(val => val !== itemText);
+  if (userPlacements[targetId].length === 0) {
+    delete userPlacements[targetId];
+  }
+  renderInteractiveArea();
+};
+
 window.handleTargetTap = function(targetId) {
   if (isChecked) return;
 
+  const q = filteredQuestions[currentIndex];
+  const targetObj = q.targets.find(t => t.id === targetId);
+  if (!targetObj) return;
+
+  const expectedArr = getTargetExpectedAnswers(targetObj, q.options);
+  const maxItems = Math.max(1, expectedArr.length);
+  const currentArr = userPlacements[targetId] ? [...userPlacements[targetId]] : [];
+
   if (selectedOption) {
-    userPlacements[targetId] = selectedOption;
-    selectedOption = null;
-    renderInteractiveArea();
-    return;
+    if (maxItems === 1) {
+      // Single-slot target: replace existing option
+      userPlacements[targetId] = [selectedOption];
+      selectedOption = null;
+      renderInteractiveArea();
+      return;
+    } else {
+      // Multi-slot categorization target: append option if room remains
+      if (currentArr.length < maxItems && !currentArr.includes(selectedOption)) {
+        currentArr.push(selectedOption);
+        userPlacements[targetId] = currentArr;
+        selectedOption = null;
+        renderInteractiveArea();
+        return;
+      }
+    }
   }
 
-  if (userPlacements[targetId]) {
+  // If no option is selected and user taps a 1-slot filled target, clear it
+  if (!selectedOption && maxItems === 1 && currentArr.length > 0) {
     delete userPlacements[targetId];
     renderInteractiveArea();
   }
@@ -466,28 +600,37 @@ function checkCurrentAnswer() {
   isChecked = true;
   selectedOption = null;
 
-  let correctCount = 0;
+  let correctHits = 0;
+  let totalExpectedItems = 0;
+
+  // Order-independent scoring across all targets
   q.targets.forEach(t => {
-    if (userPlacements[t.id] === t.answer) correctCount++;
+    const expectedArr = getTargetExpectedAnswers(t, q.options);
+    const placedArr = userPlacements[t.id] || [];
+
+    totalExpectedItems += expectedArr.length;
+    expectedArr.forEach(ans => {
+      if (placedArr.includes(ans)) correctHits++;
+    });
   });
 
-  const allCorrect = correctCount === q.targets.length;
+  const allCorrect = correctHits === totalExpectedItems && totalExpectedItems > 0;
 
   const prev = getQStat(q.id);
   questionStats[q.id] = {
     attempts: prev.attempts + 1,
     correct: prev.correct + (allCorrect ? 1 : 0),
     streak: allCorrect ? prev.streak + 1 : 0,
-    targetHits: prev.targetHits + correctCount,
-    targetTotal: prev.targetTotal + q.targets.length
+    targetHits: prev.targetHits + correctHits,
+    targetTotal: prev.targetTotal + totalExpectedItems
   };
   localStorage.setItem('pmp_stats_v2', JSON.stringify(questionStats));
 
   if (!currentRound.results) currentRound.results = {};
   currentRound.results[q.id] = {
     isPerfect: allCorrect,
-    targetHits: correctCount,
-    targetTotal: q.targets.length
+    targetHits: correctHits,
+    targetTotal: totalExpectedItems
   };
   localStorage.setItem('pmp_current_round', JSON.stringify(currentRound));
 
@@ -501,8 +644,8 @@ function checkCurrentAnswer() {
   const expText = document.getElementById('explanation-text');
 
   scoreBanner.innerHTML = allCorrect
-    ? `<span class="text-emerald-700">🎉 Perfect! (${correctCount}/${q.targets.length} correct) • Streak: 🔥${questionStats[q.id].streak}</span>`
-    : `<span class="text-rose-700">Keep practicing! You got ${correctCount} of ${q.targets.length} targets right.</span>`;
+    ? `<span class="text-emerald-700">🎉 Perfect! (${correctHits}/${totalExpectedItems} correct) • Streak: 🔥${questionStats[q.id].streak}</span>`
+    : `<span class="text-rose-700">Keep practicing! You got ${correctHits} of ${totalExpectedItems} items right.</span>`;
 
   expText.innerHTML = formatInlineMarkdown(q.explanation || 'No explanation provided.');
   expCard.classList.remove('hidden');
@@ -695,7 +838,6 @@ function setupEventListeners() {
     loadCurrentQuestion(true);
   });
 
-  // ENHANCED: Toggling bookmark only updates the star icon & filter count without resetting the current question!
   document.getElementById('bookmark-btn').addEventListener('click', () => {
     if (!filteredQuestions.length) return;
     const q = filteredQuestions[currentIndex];
